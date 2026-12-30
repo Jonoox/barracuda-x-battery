@@ -41,20 +41,34 @@ GREEN, BLUE, RED = '#44d62c', '#1fd8f0', '#ff3c3c'  # tray icon, as in the page
 _k32 = ctypes.WinDLL('kernel32', use_last_error=True)
 _k32.CreateEventW.restype = ctypes.c_void_p
 _k32.CreateEventW.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_wchar_p)
+_k32.OpenEventW.restype = ctypes.c_void_p
+_k32.OpenEventW.argtypes = (ctypes.c_uint32, ctypes.c_int, ctypes.c_wchar_p)
 _k32.SetEvent.argtypes = (ctypes.c_void_p,)
+_k32.CloseHandle.argtypes = (ctypes.c_void_p,)
 _k32.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint32)
 _k32.WaitForMultipleObjects.argtypes = (ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p), ctypes.c_int,
                                         ctypes.c_uint32)
 
 
 def named_event(name):
-    """(handle, existed) of an auto-reset named event, shared by every process that opens the name."""
+    """(handle, existed) of an auto-reset named event. The caller owns the returned handle."""
+    ctypes.set_last_error(0)
     handle = _k32.CreateEventW(None, False, False, name)
-    return handle, ctypes.get_last_error() == 183  # ERROR_ALREADY_EXISTS
+    error = ctypes.get_last_error()
+    if not handle:
+        raise ctypes.WinError(error)
+    return handle, error == 183  # ERROR_ALREADY_EXISTS
 
 
 def signal(name):
-    _k32.SetEvent(named_event(name)[0])
+    """Signal a live receiver, without creating an event or keeping its name alive after it exits."""
+    handle = _k32.OpenEventW(0x0002, False, name)  # EVENT_MODIFY_STATE
+    if not handle:
+        return False
+    try:
+        return bool(_k32.SetEvent(handle))
+    finally:
+        _k32.CloseHandle(handle)
 
 
 def own_command(*args):
@@ -180,11 +194,12 @@ class Tray:
         self.read_lock = threading.Lock()
         self.debounce = None
         self.window = None  # the window process
+        self.window_lock = threading.Lock()
         self.warned = False
         self.language = current_language()
         self.icon = pystray.Icon('barracuda', tray_image('..', 'gray'), 'Barracuda X', menu=pystray.Menu(
             pystray.MenuItem(lambda item: loc.tr('Show', current_language()), lambda: self.open_window(), default=True),  # default = left click
-            pystray.MenuItem(lambda item: loc.tr('Read now', current_language()), lambda: threading.Thread(target=self.read, daemon=True).start()),
+            pystray.MenuItem(lambda item: loc.tr('Read now', current_language()), lambda: threading.Thread(target=self.read, kwargs={'show_notification': True}, daemon=True).start()),
             pystray.MenuItem(lambda item: loc.tr('Exit', current_language()), lambda: self.quit()),
         ))
 
@@ -226,7 +241,7 @@ class Tray:
         self.debounce = threading.Timer(1.5, self.read)
         self.debounce.start()
 
-    def read(self):
+    def read(self, show_notification=False):
         """One reading at a time. A request that comes in meanwhile waits and then reads again, since the one in
         flight may predate the change that prompted it."""
         with self.read_lock:
@@ -244,34 +259,54 @@ class Tray:
             if language != self.language:
                 self.language = language
                 self.icon.update_menu()
-            self.show(res, loc.status_message(state, message, language) or loc.tr(NO_ANSWER, language))
+            self.show(res, loc.status_message(state, message, language) or loc.tr(NO_ANSWER, language),
+                      show_notification=show_notification)
 
-    def show(self, res, problem):
+    def show(self, res, problem, show_notification=False):
         if res is None:
             self.icon.icon, self.icon.title = tray_image('--', 'gray'), f'Barracuda X: {problem}'
+            if show_notification:
+                self.icon.notify(problem, 'Barracuda X')
             return
         pct, charging = res
         color = BLUE if charging else RED if pct <= LOW_PERCENT else GREEN
         self.icon.icon = tray_image(str(pct), color, charging)
         charge_text = ' · ' + loc.tr('charging', self.language) if charging else ''
         self.icon.title = f'Barracuda X: {loc.percent(pct, self.language)}{charge_text}'
-        if pct <= LOW_PERCENT and not charging and not self.warned:
+        low = pct <= LOW_PERCENT and not charging
+        if show_notification or (low and not self.warned):
             self.icon.notify(loc.tr('Battery level {percent}', self.language,
-                                    percent=loc.percent(pct, self.language)), 'Barracuda X')
-            self.warned = True
-        elif pct > LOW_PERCENT or charging:
-            self.warned = False
+                                    percent=loc.percent(pct, self.language)) + charge_text, 'Barracuda X')
+        self.warned = low
 
     def open_window(self):
-        if self.window and self.window.poll() is None:
-            signal(WINDOW_EVENT)  # already open: bring it to the front
-        else:
-            self.window = subprocess.Popen(own_command('--ui'))
+        # Both the tray's default click action and the SHOW_EVENT thread can request the UI.
+        # Serialize them so a double-click cannot start two window processes.
+        with self.window_lock:
+            if self.stop.is_set():
+                return
+            if self.window and self.window.poll() is None:
+                # A tray click may give this process foreground permission; pass it to the UI.
+                _u32.AllowSetForegroundWindow(self.window.pid)
+                if signal(WINDOW_EVENT):
+                    return
+                # A live child without its event may be starting or just finishing.
+                # Wait briefly for a finishing child, but never start a second one over a live UI.
+                try:
+                    self.window.wait(timeout=0.5)
+                except subprocess.TimeoutExpired:
+                    return
+            try:
+                self.window = subprocess.Popen(own_command('--ui'))
+            except OSError as e:
+                self.icon.notify(loc.tr('Could not open window: {detail}', current_language(),
+                                         detail=str(e)), 'Barracuda X')
 
     def quit(self):
         self.stop.set()
-        if self.window and self.window.poll() is None:
-            self.window.terminate()
+        with self.window_lock:
+            if self.window and self.window.poll() is None:
+                self.window.terminate()
         self.icon.stop()
 
 
@@ -449,6 +484,13 @@ _u32 = ctypes.WinDLL('user32')
 _u32.SetWindowPos.argtypes = (ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
                               ctypes.c_uint)
 _u32.GetWindowLongW.argtypes = (ctypes.c_void_p, ctypes.c_int)
+_u32.AllowSetForegroundWindow.argtypes = (ctypes.c_uint32,)
+_u32.IsWindow.argtypes = (ctypes.c_void_p,)
+_u32.IsIconic.argtypes = (ctypes.c_void_p,)
+_u32.IsWindowVisible.argtypes = (ctypes.c_void_p,)
+_u32.ShowWindowAsync.argtypes = (ctypes.c_void_p, ctypes.c_int)
+_u32.SetForegroundWindow.argtypes = (ctypes.c_void_p,)
+_u32.FlashWindow.argtypes = (ctypes.c_void_p, ctypes.c_int)
 
 
 def hwnd(window):
@@ -476,30 +518,69 @@ def style_window(window):
         set_topmost(window, True)
 
 
+def activate_window(handle):
+    """Raise a real Win32 window without blocking on WinForms from a background thread."""
+    if not handle or not _u32.IsWindow(handle):
+        return
+    if _u32.IsIconic(handle):
+        _u32.ShowWindowAsync(handle, 9)  # SW_RESTORE
+    elif not _u32.IsWindowVisible(handle):
+        _u32.ShowWindowAsync(handle, 5)  # SW_SHOW
+    if not _u32.SetForegroundWindow(handle):
+        _u32.FlashWindow(handle, True)  # Windows may deny foreground activation
+
+
 def run_window():
     import webview
     focus, existed = named_event(WINDOW_EVENT)
-    if existed:  # already open
-        _k32.SetEvent(focus)
+    if existed:
+        try:
+            _k32.SetEvent(focus)
+        finally:
+            _k32.CloseHandle(focus)
         return
-    api = Api()
-    window = webview.create_window('Barracuda X', url=resource('ui', 'index.html'), js_api=api, width=1240,
-                                   height=840, min_size=(1080, 760), background_color='#050505')
-    api._window = window
-    window.events.shown += lambda: style_window(window)
 
-    def watch_focus():
-        while True:
-            _k32.WaitForSingleObject(focus, 0xFFFFFFFF)
-            window.restore()
-            window.show()
-            pinned = is_topmost(window)
-            set_topmost(window, True)  # raise it above the window that has the focus
-            if not pinned:
-                set_topmost(window, False)
+    stopped, ready = threading.Event(), threading.Event()
+    handle = None
+    watcher = None
+    try:
+        api = Api()
+        window = webview.create_window('Barracuda X', url=resource('ui', 'index.html'), js_api=api, width=1240,
+                                       height=840, min_size=(1080, 760), background_color='#050505')
+        api._window = window
 
-    threading.Thread(target=watch_focus, daemon=True).start()
-    webview.start()
+        def shown():
+            nonlocal handle
+            handle = hwnd(window)
+            try:
+                style_window(window)
+            finally:
+                ready.set()
+
+        def watch_focus():
+            while not stopped.is_set():
+                result = _k32.WaitForSingleObject(focus, 250)
+                if result == 258:  # WAIT_TIMEOUT
+                    continue
+                if result != 0:  # WAIT_FAILED or invalid handle
+                    return
+                while not stopped.is_set() and not ready.wait(0.1):
+                    pass
+                if not stopped.is_set():
+                    activate_window(handle)
+
+        window.events.shown += shown
+        window.events.closed += lambda: stopped.set()
+        watcher = threading.Thread(target=watch_focus, daemon=True)
+        watcher.start()
+        webview.start()
+    finally:
+        stopped.set()
+        # A handle must never be closed while a thread is waiting on it.
+        if watcher is not None:
+            _k32.SetEvent(focus)
+            watcher.join()
+        _k32.CloseHandle(focus)
 
 
 if __name__ == '__main__':
@@ -508,7 +589,10 @@ if __name__ == '__main__':
     else:
         show_event, existed = named_event(SHOW_EVENT)
         if existed:  # the tray process is running: have it open the window
-            _k32.SetEvent(show_event)
+            try:
+                _k32.SetEvent(show_event)
+            finally:
+                _k32.CloseHandle(show_event)
         else:
             # --minimized: the sign-in entry of the earlier Tk version
             Tray(show_event).run(open_window=not {'--tray', '--minimized'} & set(sys.argv))
