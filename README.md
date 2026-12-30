@@ -12,7 +12,7 @@
 [![UI](https://img.shields.io/badge/UI-WebView2-2C7BE5)](#how-it-works)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**English** · [Türkçe](README.tr.md)
+**English** · [Polski](README.pl.md) · [Türkçe](README.tr.md)
 
 <img src="docs/images/overview.png" width="900" alt="Overview page">
 
@@ -90,7 +90,7 @@ Download `BarracudaBattery-Setup-<version>.exe` from [Releases](../../releases/l
 Uninstall from Settings → Apps. The log stays in `%LOCALAPPDATA%\BarracudaBattery`; delete that folder to remove it
 too.
 
-The interface is in Turkish.
+Polish is the default interface language in this fork. English and Turkish are available in the language selector in the sidebar. The choice is saved and the window reloads; the tray follows on its next battery reading.
 
 ## Supported hardware
 
@@ -103,7 +103,7 @@ The interface is in Turkish.
 The Barracuda X (2022) ships with either receiver, and both carry the same headset commands. Over Bluetooth the
 receiver cannot reach the headset; Windows' own battery display covers that case.
 
-If yours is a `0552` and something does not work, open **Cihaz → Tanılama raporu** and attach the
+If yours is a `0552` and something does not work, open **Device → Diagnostic report** (or the equivalent in your selected language) and attach the
 `tanilama.txt` it saves to an issue. It lists the HID interfaces Windows sees and the raw traffic of one read.
 
 ## How it works
@@ -146,7 +146,7 @@ build.ps1          self-tests, PyInstaller (one folder), installer
 User data, all in `%LOCALAPPDATA%\BarracudaBattery`:
 
 - `history.db` — one row per reading (time, percent, charging)
-- `prefs.json` — "always on top"
+- `prefs.json` — "always on top" and selected language
 - `tanilama.txt` — the diagnostic report, when you make one
 
 ## Development
@@ -196,7 +196,7 @@ for Bluetooth. The app shows it read-only.
 Issues and pull requests are welcome.
 
 - A test on a `0552` receiver is the most useful thing right now; attach the diagnostic report.
-- The UI strings are Turkish only, inline in `ui/index.html` and `ui/app.js`.
+- Update `ui/locales.json` when adding UI or native messages. English keys are the fallback; preserve named placeholders and run `python -m unittest discover -s tests`.
 - Run both self-tests before opening a PR; `build.ps1` will not build on a failure.
 
 ## Credits

@@ -1,7 +1,7 @@
-; Inno Setup script. Build with build.ps1, which first makes the one-folder app in build\app.
+﻿; Inno Setup script. Build with build.ps1, which first makes the one-folder app in build\app.
 ; Per-user install: no administrator rights, files under %LOCALAPPDATA%\Programs.
 
-#define AppName "Barracuda X Pil"
+#define AppName "Barracuda X Battery"
 #define AppVersion "1.2.0"
 #define AppExe "BarracudaBattery.exe"
 #define RunKey "Software\Microsoft\Windows\CurrentVersion\Run"
@@ -34,10 +34,17 @@ SolidCompression=yes
 CloseApplications=no
 
 [Languages]
+Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 
+[CustomMessages]
+polish.StartupTask=Uruchamiaj w tle po zalogowaniu do Windows (ciągły zapis historii baterii)
+english.StartupTask=Start in the background with Windows (continuous battery logging)
+turkish.StartupTask=Windows açılınca arka planda başlat (pil kaydı kesintisiz sürer)
+
 [Tasks]
-Name: "startup"; Description: "Windows açılınca arka planda başlat (pil kaydı kesintisiz sürer)"
+Name: "startup"; Description: "{cm:StartupTask}"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]

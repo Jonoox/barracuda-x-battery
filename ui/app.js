@@ -3,9 +3,22 @@
 // this file only formats and draws.
 
 const C = {};  // colors and fonts, read from the CSS variables in app.css by loadTheme()
-const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-const DAYS_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-const NO_ANSWER = 'Kulaklık kapalı, kapsama dışında veya Bluetooth modunda';
+let language = 'pl', translations = {};
+let DAYS, DAYS_SHORT, NO_ANSWER;
+function t(key, values = {}) {
+  const pattern = translations[key] || key;
+  return pattern.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
+}
+function applyLanguage(meta) {
+  language = meta.language;
+  translations = meta.translations || {};
+  document.documentElement.lang = language;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  DAYS = [t("Monday"), t("Tuesday"), t("Wednesday"), t("Thursday"), t("Friday"), t("Saturday"), t("Sunday")];
+  DAYS_SHORT = [t("Mon"), t("Tue"), t("Wed"), t("Thu"), t("Fri"), t("Sat"), t("Sun")];
+  NO_ANSWER = t("Headset off, out of range or in Bluetooth mode");
+}
 const RING = 2 * Math.PI * 91, MINI = 2 * Math.PI * 19;
 
 let api, meta, state = null, page = null, lastRev = null, ticking = false;
@@ -18,21 +31,22 @@ window.addEventListener('unhandledrejection', e => window.__errors.push(String(e
 
 // ---- formatting ----
 const pad = n => String(n).padStart(2, '0');
-const dec = (x, n = 1) => x.toFixed(n).replace('.', ',');
+const dec = (x, n = 1) => language === 'en' ? x.toFixed(n) : x.toFixed(n).replace('.', ',');
 function fmtDur(s) {
   const m = Math.floor(s / 60);
-  if (m < 1) return '<1 dk';
+  if (m < 1) return t("<1 min");
   const d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24, mm = m % 60;
-  if (d) return h ? `${d} g ${h} sa` : `${d} g`;
-  return h ? (mm ? `${h} sa ${mm} dk` : `${h} sa`) : `${mm} dk`;
+  if (d) return h ? t("{d} d {h} h", {d, h}) : t("{d} d", {d});
+  return h ? (mm ? t("{h} h {mm} min", {h, mm}) : t("{h} h", {h})) : t("{mm} min", {mm});
 }
 const fmtHours = s => { const h = s / 3600; return !h ? '0' : h < 10 ? dec(h) : String(Math.round(h)); };
 const fmtTime = ts => { const d = new Date(ts * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const fmtClock = ts => { const d = new Date(ts * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const isoDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmtDay = date => `${pad(date.getDate())}.${pad(date.getMonth() + 1)}`;
-const fmtRate = r => `%${dec(r)}/sa`;
-const ago = ts => { const s = Date.now() / 1000 - ts; return s < 60 ? 'az önce' : `${fmtDur(s)} önce`; };
+const pctText = value => language === 'tr' ? `%${value}` : `${value}%`;
+const fmtRate = r => pctText(dec(r)) + t('/h');
+const ago = ts => { const s = Date.now() / 1000 - ts; return s < 60 ? t("just now") : t("{duration} ago", {duration: fmtDur(s)}); };
 const now = () => Date.now() / 1000;
 
 // ---- small components ----
@@ -127,7 +141,7 @@ function loadTheme() {
 
 function renderLegends() {
   document.querySelectorAll('[data-legend]').forEach(el => {
-    el.innerHTML = `<span><i style="background:${C.green}"></i>Pille</span><span><i style="background:${C.blue}"></i>Şarjda</span>`;
+    el.innerHTML = `<span><i style="background:${C.green}"></i>${t("On battery")}</span><span><i style="background:${C.blue}"></i>${t("Charging")}</span>`;
   });
 }
 
@@ -301,14 +315,14 @@ function levelChart(id, data) {
         },
         y: {
           min: 0, max: 100, border: { display: false }, grid: { color: C.grid, drawTicks: false },
-          ticks: { stepSize: 25, callback: v => `%${v}`, padding: 10 },
+          ticks: { stepSize: 25, callback: v => pctText(v), padding: 10 },
         },
       },
       plugins: {
         tooltip: {
           callbacks: {
             title: items => fmtTime(items[0].raw.x),
-            label: item => `%${item.raw.y}${item.raw.c ? '   ·   şarjda' : ''}`,
+            label: item => pctText(item.raw.y) + (item.raw.c ? `   ·   ${t("charging")}` : ''),
           },
         },
       },
@@ -335,7 +349,7 @@ function barChart(id, labels, datasets, { valueText, titles, headroom = '18%' } 
         y: {
           stacked: true, beginAtZero: true, grace: headroom, border: { display: false },
           grid: { color: C.grid, drawTicks: false },
-          ticks: { maxTicksLimit: 4, padding: 10, callback: v => `${v % 1 ? dec(v) : v} sa` },
+          ticks: { maxTicksLimit: 4, padding: 10, callback: v => t("{h} h", {h: v % 1 ? dec(v) : v}) },
         },
       },
       plugins: {
@@ -367,7 +381,7 @@ function setRing(pct, tone, charging) {
 }
 
 function problem(s) {
-  if (!s.checked || now() - s.checked > 180) return 'Arka plan uygulaması çalışmıyor';
+  if (!s.checked || now() - s.checked > 180) return t("Background process is not running");
   return s.message || NO_ANSWER;
 }
 
@@ -379,24 +393,24 @@ function renderState(s) {
   state = s;
   if (changed) setRing(pct, tone, charging && !full);
 
-  $('ring-label').innerHTML = charging ? `${icon('zap')}${full ? 'Dolu' : 'Şarj oluyor'}`
-    : live ? 'Pille' : r ? `Son bilinen · ${fmtClock(r.ts)}` : 'Veri yok';
+  $('ring-label').innerHTML = charging ? `${icon('zap')}${full ? t("Full") : t("Charging in progress")}`
+    : live ? t("On battery") : r ? t("Last known · {time}", {time: fmtClock(r.ts)}) : t("No data");
   const pill = $('hero-pill');
   pill.className = `pill ${!live ? '' : charging ? 'blue' : tone}`;
   pill.innerHTML = icon(!live ? 'circle-alert' : charging ? 'plug-zap' : pct <= meta.low_percent ? 'battery-low' : 'battery-medium');
-  pill.append(!live ? 'Bağlantı yok' : full ? 'Dolu, kablo takılı' : charging ? 'Şarj oluyor' : 'Pille çalışıyor');
+  pill.append(!live ? t("Disconnected") : full ? t("Full, cable connected") : charging ? t("Charging in progress") : t("Running on battery"));
 
   let eta = '—', etaSub = '';
   if (!live) etaSub = problem(s);
-  else if (full) { eta = 'Dolu'; etaSub = 'Kabloyu çıkarabilirsin'; }
-  else if (s.eta_hours == null) etaSub = 'Süre tahmini için veri toplanıyor';
-  else { eta = `~${fmtDur(s.eta_hours * 3600)}`; etaSub = charging ? 'tam dolmasına kalan' : 'tahmini kalan kullanım'; }
+  else if (full) { eta = t("Full"); etaSub = t("You can unplug the cable"); }
+  else if (s.eta_hours == null) etaSub = t("Collecting data for runtime estimate");
+  else { eta = `~${fmtDur(s.eta_hours * 3600)}`; etaSub = charging ? t("until fully charged") : t("estimated time remaining"); }
   $('hero-eta').textContent = eta;
   $('hero-eta-sub').textContent = etaSub;
 
-  $('mini-pct').innerHTML = pct == null ? '--' : `<small>%</small>${pct}`;
-  $('mini-state').textContent = !live ? 'Bağlantı yok' : full ? 'Dolu' : charging ? 'Şarj oluyor' : 'Pille';
-  $('checked').textContent = s.checked && now() - s.checked <= 180 ? `Son kontrol ${fmtClock(s.checked)}` : problem(s);
+  $('mini-pct').innerHTML = pct == null ? '--' : `<small>%</small><span>${pct}</span>`;
+  $('mini-state').textContent = !live ? t("Disconnected") : full ? t("Full") : charging ? t("Charging in progress") : t("On battery");
+  $('checked').textContent = s.checked && now() - s.checked <= 180 ? t("Last check {time}", {time: fmtClock(s.checked)}) : problem(s);
 }
 
 async function tick() {
@@ -420,13 +434,13 @@ async function loadOverview(enter) {
   const o = await api.overview();
   levelChart('c-overview', o);
   if (enter) replay(['c-overview']);
-  setStat('ov-today', o.today ? fmtDur(o.today) : '—', 'kulaklık açık');
-  setStat('ov-week', o.week_usage ? fmtDur(o.week_usage) : '—', o.week_usage ? `günde ort. ${fmtDur(o.week_usage / 7)}` : '');
-  setStat('ov-drain', o.drain ? fmtRate(o.drain) : '—', o.drain ? `tam şarj ~${fmtDur(100 / o.drain * 3600)}` : 'veri toplanıyor');
-  setStat('ov-cycles', dec(o.cycles), 'eşdeğer tam şarj');
+  setStat('ov-today', o.today ? fmtDur(o.today) : '—', t("headset on"));
+  setStat('ov-week', o.week_usage ? fmtDur(o.week_usage) : '—', o.week_usage ? t("daily avg. {duration}", {duration: fmtDur(o.week_usage / 7)}) : '');
+  setStat('ov-drain', o.drain ? fmtRate(o.drain) : '—', o.drain ? t("full charge ~{duration}", {duration: fmtDur(100 / o.drain * 3600)}) : t("collecting data"));
+  setStat('ov-cycles', dec(o.cycles), t("equivalent full charges"));
   const d = o.discharge;
   $('f-used').textContent = d ? fmtDur(d.used) : '—';
-  $('f-drop').textContent = d ? `%${d.drop}  ·  %${d.start_percent} → %${d.end_percent}` : '—';
+  $('f-drop').textContent = d ? `${pctText(d.drop)}  ·  ${pctText(d.start_percent)} → ${pctText(d.end_percent)}` : '—';
   $('f-unplug').textContent = d ? fmtTime(d.start) : '—';
 }
 
@@ -435,93 +449,93 @@ async function loadHistory(enter) {
   levelChart('c-history', h);
   if (enter) replay(['c-history']);
   const charging = state && state.live && state.reading.charging;
-  setStat('hi-drain', h.drain ? fmtRate(h.drain) : '—', 'seçili aralıkta, pille');
-  setStat('hi-life', h.drain ? `~${fmtDur(100 / h.drain * 3600)}` : '—', 'bu tüketim hızıyla');
-  setStat('hi-charged', charging ? 'Şimdi' : h.last_charge ? ago(h.last_charge) : '—', h.last_charge ? fmtTime(h.last_charge) : '');
-  setStat('hi-usage', h.usage ? fmtDur(h.usage) : '—', 'seçili aralıkta');
-  $('sessions-count').textContent = `${h.sessions.length} oturum`;
+  setStat('hi-drain', h.drain ? fmtRate(h.drain) : '—', t("on battery, in selected range"));
+  setStat('hi-life', h.drain ? `~${fmtDur(100 / h.drain * 3600)}` : '—', t("at this drain rate"));
+  setStat('hi-charged', charging ? t("Now") : h.last_charge ? ago(h.last_charge) : '—', h.last_charge ? fmtTime(h.last_charge) : '');
+  setStat('hi-usage', h.usage ? fmtDur(h.usage) : '—', t("in selected range"));
+  $('sessions-count').textContent = t("Sessions: {count}", {count: h.sessions.length});
   $('t-sessions').innerHTML = h.sessions.length ? h.sessions.map(s => {
     const color = s.charging ? C.blue : C.green;
-    return `<tr><td><span class="tag" style="color:${color}"><i style="background:${color}"></i>${s.charging ? 'Şarj' : 'Pille'}</span></td>
-      <td>${fmtTime(s.start)}</td><td>${s.ongoing ? '<span class="muted">sürüyor</span>' : fmtTime(s.end)}</td>
-      <td>${fmtDur(s.duration)}</td><td>%${s.from} → %${s.to}</td><td>${s.rate ? fmtRate(s.rate) : '—'}</td></tr>`;
-  }).join('') : '<tr><td colspan="6" class="empty">Bu aralıkta kayıt yok</td></tr>';
+    return `<tr><td><span class="tag" style="color:${color}"><i style="background:${color}"></i>${s.charging ? t("Charge") : t("On battery")}</span></td>
+      <td>${fmtTime(s.start)}</td><td>${s.ongoing ? `<span class="muted">${t("ongoing")}</span>` : fmtTime(s.end)}</td>
+      <td>${fmtDur(s.duration)}</td><td>${pctText(s.from)} → ${pctText(s.to)}</td><td>${s.rate ? fmtRate(s.rate) : '—'}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">' + t("No records in this range") + '</td></tr>';
 }
 
 async function loadCycles(enter) {
   const items = (await api.cycles()).items, d = items[items.length - 1];
   const charging = state && state.live && state.reading.charging;
-  $('cy-title').textContent = !d ? 'Henüz tamamlanmış bir şarj yok' : charging ? 'Şu an şarjda · son dönem'
-    : d.recharged == null ? 'Son şarjdan beri' : 'Son dönem';
+  $('cy-title').textContent = !d ? t("No completed charge yet") : charging ? t("Charging now · last cycle")
+    : d.recharged == null ? t("Since last charge") : t("Last cycle");
   $('cy-used').textContent = d ? fmtDur(d.used) : '—';
-  $('cy-used-sub').textContent = 'kulaklık açık, pille geçen süre';
+  $('cy-used-sub').textContent = t("headset on, time on battery");
   $('cy-bar-left').style.width = `${d ? d.end_percent : 0}%`;
   $('cy-bar-used').style.left = `${d ? d.end_percent : 0}%`;
   $('cy-bar-used').style.width = `${d ? d.drop : 0}%`;
-  $('cy-from').textContent = d ? `%${d.end_percent} ${d.recharged == null ? 'kaldı' : 'ile şarja takıldı'}` : '';
-  $('cy-to').textContent = d ? `%${d.start_percent} ile şarjdan çıktı` : '';
-  $('cy-drop').textContent = d ? `%${d.drop}` : '—';
+  $('cy-from').textContent = d ? t(d.recharged == null ? "{percent} remaining" : "Charged again at {percent}", {percent: pctText(d.end_percent)}) : '';
+  $('cy-to').textContent = d ? t("Unplugged at {percent}", {percent: pctText(d.start_percent)}) : '';
+  $('cy-drop').textContent = d ? pctText(d.drop) : '—';
   $('cy-elapsed').textContent = d ? fmtDur((d.recharged || now()) - d.start) : '—';
   $('cy-rate').textContent = d && d.rate ? fmtRate(d.rate) : '—';
   $('cy-full').textContent = d && d.rate ? `~${fmtDur(100 * 3600 / d.rate)}` : '—';
 
   const last = items.slice(-12);
-  barChart('c-cycles', last.map(c => c.recharged == null ? 'şimdi' : fmtDay(new Date(c.start * 1000))), [{
-    label: 'Kullanım', data: last.map(c => c.used / 3600),
+  barChart('c-cycles', last.map(c => c.recharged == null ? t("now") : fmtDay(new Date(c.start * 1000))), [{
+    label: t("Usage"), data: last.map(c => c.used / 3600),
     color: last.map(c => c.recharged == null ? rgba(C.green, 0.45) : C.green),
   }], {
-    valueText: i => `${fmtHours(last[i].used)} sa\n−%${last[i].drop}`, headroom: '32%',
-    titles: last.map(c => `${fmtTime(c.start)} → ${c.recharged == null ? 'sürüyor' : fmtTime(c.recharged)}`),
+    valueText: i => `${t("{h} h", {h: fmtHours(last[i].used)})}\n−${pctText(last[i].drop)}`, headroom: '32%',
+    titles: last.map(c => `${fmtTime(c.start)} → ${c.recharged == null ? t("ongoing") : fmtTime(c.recharged)}`),
   });
   if (enter) replay(['c-cycles']);
 
-  $('cycles-count').textContent = `${items.length} dönem`;
+  $('cycles-count').textContent = t("Cycles: {count}", {count: items.length});
   $('t-cycles').innerHTML = items.length ? items.slice().reverse().map(c => `<tr>
-    <td>${fmtTime(c.start)}</td><td>${c.recharged == null ? `<span style="color:${C.green}">sürüyor</span>` : fmtTime(c.recharged)}</td>
+    <td>${fmtTime(c.start)}</td><td>${c.recharged == null ? `<span style="color:${C.green}">${t("ongoing")}</span>` : fmtTime(c.recharged)}</td>
     <td>${fmtDur(c.used)}</td><td>${fmtDur((c.recharged || now()) - c.start)}</td>
-    <td>%${c.start_percent} → %${c.end_percent}</td><td>%${c.drop}</td><td>${c.rate ? fmtRate(c.rate) : '—'}</td></tr>`).join('')
-    : '<tr><td colspan="7" class="empty">Şarjdan çıkarıp kullandıktan sonra burada görünecek</td></tr>';
+    <td>${pctText(c.start_percent)} → ${pctText(c.end_percent)}</td><td>${pctText(c.drop)}</td><td>${c.rate ? fmtRate(c.rate) : '—'}</td></tr>`).join('')
+    : '<tr><td colspan="7" class="empty">' + t("Cycles appear here after unplugging and using the headset") + '</td></tr>';
 }
 
 async function loadUsage(enter) {
   const u = await api.usage();
   const on = u.daily.map(([, a, b]) => a + b), used = on.filter(Boolean);
-  setStat('us-today', on[on.length - 1] ? fmtDur(on[on.length - 1]) : '—', 'kulaklık açık');
-  setStat('us-avg', used.length ? fmtDur(used.reduce((a, b) => a + b) / used.length) : '—', `kullanılan ${used.length} günde`);
-  setStat('us-cycles', dec(u.cycles), 'eşdeğer tam şarj');
-  setStat('us-health', u.health ? `%${Math.round(u.health)}` : '—', u.health ? 'ilk haftaya göre' : 'en az 2 hafta veri gerekir');
+  setStat('us-today', on[on.length - 1] ? fmtDur(on[on.length - 1]) : '—', t("headset on"));
+  setStat('us-avg', used.length ? fmtDur(used.reduce((a, b) => a + b) / used.length) : '—', t("Based on days used: {count}", {count: used.length}));
+  setStat('us-cycles', dec(u.cycles), t("equivalent full charges"));
+  setStat('us-health', u.health ? pctText(Math.round(u.health)) : '—', u.health ? t("relative to first week") : t("needs at least 2 weeks of data"));
   barChart('c-daily', u.daily.map(([d]) => fmtDay(isoDate(d))), [
-    { label: 'Pille', data: u.daily.map(([, a]) => a / 3600), color: C.green },
-    { label: 'Şarjda', data: u.daily.map(([, , b]) => b / 3600), color: C.blue },
+    { label: t("On battery"), data: u.daily.map(([, a]) => a / 3600), color: C.green },
+    { label: t("Charging"), data: u.daily.map(([, , b]) => b / 3600), color: C.blue },
   ], { valueText: i => on[i] ? fmtHours(on[i]) : '' });
   barChart('c-weekly', u.weekly.map(([d]) => fmtDay(isoDate(d))), [
-    { label: 'Tam şarj', data: u.weekly.map(([, life]) => life || 0), color: C.violet },
-  ], { valueText: i => u.weekly[i][1] ? `${Math.round(u.weekly[i][1])} sa` : '', titles: u.weekly.map(([d]) => `${fmtDay(isoDate(d))} haftası`) });
+    { label: t("Full charge"), data: u.weekly.map(([, life]) => life || 0), color: C.violet },
+  ], { valueText: i => u.weekly[i][1] ? t("{h} h", {h: Math.round(u.weekly[i][1])}) : '', titles: u.weekly.map(([d]) => t("Week of {date}", {date: fmtDay(isoDate(d))})) });
   if (enter) replay(['c-daily', 'c-weekly']);
 }
 
 async function loadWeek(enter) {
   const r = await api.week(weekOffset), w = r.week, p = r.prev;
   const monday = isoDate(r.monday), sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-  $('week-label').innerHTML = `${fmtDay(monday)} – ${fmtDay(sunday)}<small>${r.offset === 0 ? 'bu hafta' : r.offset === -1 ? 'geçen hafta' : sunday.getFullYear()}</small>`;
+  $('week-label').innerHTML = `${fmtDay(monday)} – ${fmtDay(sunday)}<small>${r.offset === 0 ? t("this week") : r.offset === -1 ? t("last week") : sunday.getFullYear()}</small>`;
   $('week-prev').disabled = !r.can_prev;
   $('week-next').disabled = !r.can_next;
-  const was = v => v ? `geçen hafta ${v}` : 'geçen hafta kayıt yok';
+  const was = v => v ? t("last week {value}", {value: v}) : t("no data for last week");
   setStat('wk-total', w.total ? fmtDur(w.total) : '—', was(p.total && fmtDur(p.total)));
-  setStat('wk-charges', `${w.charges} kez`, w.charges ? `toplam %${w.charged} şarj edildi` : '');
+  setStat('wk-charges', t("{count} times", {count: w.charges}), w.charges ? t("charged {percent} in total", {percent: pctText(w.charged)}) : '');
   setStat('wk-life', w.life ? `~${fmtDur(w.life * 3600)}` : '—', was(p.life && `~${fmtDur(p.life * 3600)}`));
   setStat('wk-drain', w.drain ? fmtRate(w.drain) : '—', was(p.drain && fmtRate(p.drain)));
-  setStat('wk-longest', w.longest ? fmtDur(w.longest) : '—', 'ara vermeden, şarjdayken de');
+  setStat('wk-longest', w.longest ? fmtDur(w.longest) : '—', t("without breaks, including charging"));
   const totals = w.days.map(([, a, b]) => a + b), top = totals.indexOf(Math.max(...totals));
   setStat('wk-top', totals[top] ? DAYS[top] : '—', totals[top] ? fmtDur(totals[top]) : '');
-  setStat('wk-lowest', w.lowest == null ? '—' : `%${w.lowest}`, 'haftanın en düşük seviyesi');
-  setStat('wk-days', `${w.used_days} / 7`, w.used_days ? `günde ort. ${fmtDur(w.total / w.used_days)}` : '');
+  setStat('wk-lowest', w.lowest == null ? '—' : pctText(w.lowest), t("lowest level of the week"));
+  setStat('wk-days', `${w.used_days} / 7`, w.used_days ? t("daily avg. {duration}", {duration: fmtDur(w.total / w.used_days)}) : '');
   barChart('c-week-days', DAYS_SHORT, [
-    { label: 'Pille', data: w.days.map(([, a]) => a / 3600), color: C.green },
-    { label: 'Şarjda', data: w.days.map(([, , b]) => b / 3600), color: C.blue },
+    { label: t("On battery"), data: w.days.map(([, a]) => a / 3600), color: C.green },
+    { label: t("Charging"), data: w.days.map(([, , b]) => b / 3600), color: C.blue },
   ], { valueText: i => totals[i] ? fmtHours(totals[i]) : '', titles: w.days.map(([d], i) => `${DAYS[i]}, ${fmtDay(isoDate(d))}`) });
   barChart('c-week-hours', w.hours.map((_, h) => pad(h)), [
-    { label: 'Kullanım', data: w.hours.map(s => s / 3600), color: C.violet },
+    { label: t("Usage"), data: w.hours.map(s => s / 3600), color: C.violet },
   ], { titles: w.hours.map((_, h) => `${pad(h)}:00 – ${pad(h + 1)}:00`) });
   if (enter) replay(['c-week-days', 'c-week-hours']);
 }
@@ -554,9 +568,9 @@ function setBand(i, v) {
 
 function renderSettings() {
   const s = settings;
-  setStat('dv-version', s ? `v${s.version}` : '—', 'kulaklık yazılımı');
-  setStat('dv-link', s ? 'Bağlı' : 'Yanıt yok', s ? `2.4 GHz · ${s.receiver || 'alıcı'}` : NO_ANSWER);
-  setStat('dv-gaming', s ? (s.gaming ? 'Açık' : 'Kapalı') : '—', 'yalnızca Bluetooth bağlantısında değişir');
+  setStat('dv-version', s ? `v${s.version}` : '—', t("headset firmware"));
+  setStat('dv-link', s ? t("Connected") : t("No response"), s ? `2.4 GHz · ${s.receiver || t("receiver")}` : NO_ANSWER);
+  setStat('dv-gaming', s ? (s.gaming ? t("On") : t("Off")) : '—', t("only changes over Bluetooth"));
   enableControls(!!s && !deviceBusy);
   if (!s) return;
   setSegment('seg-eq', s.eq_preset);
@@ -567,18 +581,18 @@ function renderSettings() {
 
 async function loadDevice(enter, force = false) {
   if (settings && !force) return;
-  setDeviceBusy(true, 'Kulaklıktan okunuyor…');
+  setDeviceBusy(true, t("Reading from headset…"));
   const s = await api.settings();
   settings = s.error ? null : s;
-  setDeviceBusy(false, s.error || 'Ayarlar kulaklıktan okundu');
+  setDeviceBusy(false, s.error || t("Settings read from headset"));
   renderSettings();
 }
 
 async function applySettings(changes, done) {
-  setDeviceBusy(true, 'Kaydediliyor…');
+  setDeviceBusy(true, t("Saving…"));
   const r = await api.apply(changes);
   if (r.ok) for (const [key, values] of changes) settings[key] = key === 'custom_eq' ? values : values[0];
-  setDeviceBusy(false, r.ok ? 'Kaydedildi' : r.error);
+  setDeviceBusy(false, r.ok ? t("Saved") : r.error);
   toast(r.ok ? done : r.error, r.ok ? 'ok' : 'err');
   renderSettings();  // on failure this puts the controls back to the headset's values
 }
@@ -600,6 +614,7 @@ async function showPage(name) {
 async function init() {
   api = window.pywebview.api;
   meta = await api.meta();
+  applyLanguage(meta);
   const prefs = await api.prefs();
   loadTheme();
   document.querySelectorAll('i[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
@@ -608,37 +623,37 @@ async function init() {
   $('mini-fill').style.strokeDasharray = MINI;
   $('mini-fill').style.strokeDashoffset = MINI;
 
-  tiles('stats-overview', [['ov-today', 'Bugün', 'clock', 'green'], ['ov-week', 'Son 7 gün', 'calendar-days', 'violet'],
-    ['ov-drain', 'Ortalama tüketim', 'gauge', 'amber'], ['ov-cycles', 'Şarj döngüsü', 'repeat', 'blue']]);
-  tiles('stats-history', [['hi-drain', 'Ortalama tüketim', 'gauge', 'amber'], ['hi-life', 'Tam şarjla kullanım', 'timer', 'violet'],
-    ['hi-charged', 'Son şarj', 'zap', 'blue'], ['hi-usage', 'Pille kullanım', 'clock', 'green']]);
-  tiles('stats-usage', [['us-today', 'Bugün', 'clock', 'green'], ['us-avg', 'Günlük ortalama', 'chart-column', 'violet'],
-    ['us-cycles', 'Şarj döngüsü', 'repeat', 'blue'], ['us-health', 'Pil sağlığı', 'activity', 'amber']]);
-  tiles('stats-week', [['wk-total', 'Toplam kullanım', 'clock', 'green'], ['wk-charges', 'Şarj', 'zap', 'blue'],
-    ['wk-life', 'Tam şarjla kullanım', 'timer', 'violet'], ['wk-drain', 'Ortalama tüketim', 'gauge', 'amber']]);
-  tiles('stats-week2', [['wk-longest', 'En uzun kesintisiz', 'headphones', 'blue'], ['wk-top', 'En çok kullanılan gün', 'calendar-days', 'violet'],
-    ['wk-lowest', 'En düşük pil', 'battery-low', 'red'], ['wk-days', 'Kullanılan gün', 'activity', 'green']]);
-  tiles('stats-device', [['dv-version', 'Firmware', 'info', 'blue'], ['dv-link', 'Bağlantı', 'wifi', 'green'],
-    ['dv-gaming', 'Oyun modu', 'gamepad-2', 'violet']]);
+  tiles('stats-overview', [['ov-today', t("Today"), 'clock', 'green'], ['ov-week', t("Last 7 days"), 'calendar-days', 'violet'],
+    ['ov-drain', t("Average drain"), 'gauge', 'amber'], ['ov-cycles', t("Charge cycle"), 'repeat', 'blue']]);
+  tiles('stats-history', [['hi-drain', t("Average drain"), 'gauge', 'amber'], ['hi-life', t("Runtime on full charge"), 'timer', 'violet'],
+    ['hi-charged', t("Last charge"), 'zap', 'blue'], ['hi-usage', t("Time on battery"), 'clock', 'green']]);
+  tiles('stats-usage', [['us-today', t("Today"), 'clock', 'green'], ['us-avg', t("Daily average"), 'chart-column', 'violet'],
+    ['us-cycles', t("Charge cycle"), 'repeat', 'blue'], ['us-health', t("Battery health"), 'activity', 'amber']]);
+  tiles('stats-week', [['wk-total', t("Total usage"), 'clock', 'green'], ['wk-charges', t("Charge"), 'zap', 'blue'],
+    ['wk-life', t("Runtime on full charge"), 'timer', 'violet'], ['wk-drain', t("Average drain"), 'gauge', 'amber']]);
+  tiles('stats-week2', [['wk-longest', t("Longest session"), 'headphones', 'blue'], ['wk-top', t("Most active day"), 'calendar-days', 'violet'],
+    ['wk-lowest', t("Lowest battery"), 'battery-low', 'red'], ['wk-days', t("Days used"), 'activity', 'green']]);
+  tiles('stats-device', [['dv-version', t("Firmware"), 'info', 'blue'], ['dv-link', t("Connection"), 'wifi', 'green'],
+    ['dv-gaming', t("Gaming mode"), 'gamepad-2', 'violet']]);
 
-  segmented('seg-range', [['24h', '24 saat'], ['7d', '7 gün'], ['30d', '30 gün'], ['all', 'Tümü']], v => { range = v; loadHistory(true); });
+  segmented('seg-range', [['24h', t("24 hours")], ['7d', t("7 days")], ['30d', t("30 days")], ['all', t("All")]], v => { range = v; loadHistory(true); });
   setSegment('seg-range', range);
-  segmented('seg-eq', meta.eq_presets, v => applySettings([['eq_preset', [Number(v)]]], 'Ekolayzer değişti'));
-  segmented('seg-standby', meta.standby.map(m => [m, m ? `${m} dk` : 'Kapalı']), v => applySettings([['standby', [Number(v)]]], 'Otomatik kapanma kaydedildi'));
+  segmented('seg-eq', meta.eq_presets, v => applySettings([['eq_preset', [Number(v)]]], t("EQ changed")));
+  segmented('seg-standby', meta.standby.map(m => [m, m ? t("{minutes} min", {minutes: m}) : t("Off")]), v => applySettings([['standby', [Number(v)]]], t("Auto power-off saved")));
   $('bands').insertAdjacentHTML('afterbegin', meta.eq_bands.map((hz, i) => `
     <div class="band"><span class="val" id="bv-${i}">0</span>
       <input type="range" min="-5" max="5" step="1" value="0" id="b-${i}"><span class="hz">${hz}</span></div>`).join(''));
   meta.eq_bands.forEach((_, i) => { setBand(i, 0); $(`b-${i}`).addEventListener('input', e => setBand(i, Number(e.target.value))); });
   $('eq-apply').addEventListener('click', () => applySettings(
-    [['custom_eq', meta.eq_bands.map((_, i) => Number($(`b-${i}`).value) + 5)], ['eq_preset', [255]]], 'Özel EQ uygulandı'));
+    [['custom_eq', meta.eq_bands.map((_, i) => Number($(`b-${i}`).value) + 5)], ['eq_preset', [255]]], t("Custom EQ applied")));
   $('eq-flat').addEventListener('click', () => meta.eq_bands.forEach((_, i) => setBand(i, 0)));
-  $('dnd').addEventListener('change', e => applySettings([['dnd', [e.target.checked ? 1 : 0]]], e.target.checked ? 'Rahatsız etme açıldı' : 'Rahatsız etme kapandı'));
+  $('dnd').addEventListener('change', e => applySettings([['dnd', [e.target.checked ? 1 : 0]]], e.target.checked ? t("Do not disturb enabled") : t("Do not disturb disabled")));
   $('btn-reread').addEventListener('click', () => loadDevice(false, true));
   $('btn-diagnose').addEventListener('click', async () => {
     const btn = $('btn-diagnose');
     btn.disabled = true;
     btn.classList.add('spinning');
-    try { toast(`Rapor kaydedildi: ${(await api.diagnose()).split(/[\\/]/).pop()} (Gezgin'de açıldı)`); } finally { btn.disabled = false; btn.classList.remove('spinning'); }
+    try { toast(t("Report saved: {file} (opened in Explorer)", {file: (await api.diagnose()).split(/[\\/]/).pop()})); } finally { btn.disabled = false; btn.classList.remove('spinning'); }
   });
   renderSettings();
 
@@ -653,6 +668,20 @@ async function init() {
   });
   document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
 
+  $('pref-language').value = language;
+  $('pref-language').addEventListener('change', async e => {
+    const select = e.target;
+    select.disabled = true;
+    try {
+      await api.set_language(select.value);
+      location.reload();
+    } catch (error) {
+      select.value = language;
+      select.disabled = false;
+      toast(t("Could not save language"), 'err');
+      window.__errors.push(String(error));
+    }
+  });
   $('pref-top').checked = prefs.on_top;
   $('pref-startup').checked = prefs.startup;
   $('pref-top').addEventListener('change', e => api.set_on_top(e.target.checked));

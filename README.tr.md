@@ -12,7 +12,7 @@
 [![Arayüz](https://img.shields.io/badge/aray%C3%BCz-WebView2-2C7BE5)](#nasıl-çalışır)
 [![Lisans](https://img.shields.io/badge/lisans-MIT-green)](LICENSE)
 
-[English](README.md) · **Türkçe**
+[English](README.md) · [Polski](README.pl.md) · **Türkçe**
 
 <img src="docs/images/overview.png" width="900" alt="Genel bakış sayfası">
 
@@ -89,6 +89,8 @@ pil halkası; Razer donanımlarının yanında yadırganmaz.
 Kaldırmak için Ayarlar → Uygulamalar. Kayıtlar `%LOCALAPPDATA%\BarracudaBattery` klasöründe kalır; onları da
 silmek için klasörü silin.
 
+Bu fork varsayılan olarak Lehçe açılır; kenar çubuğundan Türkçe veya İngilizce seçilebilir. Dil seçimi kaydedilir.
+
 ## Desteklenen donanım
 
 | Alıcı (USB kimliği) | Kulaklık | Durum |
@@ -144,7 +146,7 @@ build.ps1          testler, PyInstaller (klasör), kurulum
 Kullanıcı verisi, hepsi `%LOCALAPPDATA%\BarracudaBattery` içinde:
 
 - `history.db` — her okuma için bir satır (zaman, yüzde, şarj)
-- `prefs.json` — "her zaman üstte"
+- `prefs.json` — "her zaman üstte" ve seçilen dil
 - `tanilama.txt` — oluşturulduğunda tanılama raporu
 
 ## Geliştirme
@@ -194,7 +196,7 @@ Uygulama onu yalnızca gösterir.
 Issue ve pull request'ler açıktır.
 
 - Şu an en faydalı şey bir `0552` alıcıda test; tanılama raporunu ekleyin.
-- Arayüz metinleri yalnızca Türkçe; `ui/index.html` ve `ui/app.js` içinde.
+- Çevirileri `ui/locales.json` dosyasında güncelleyin; yer tutucuları koruyun ve `python -m unittest discover -s tests` komutunu çalıştırın.
 - PR açmadan önce iki testi de çalıştırın; `build.ps1` hata varken derlemez.
 
 ## Teşekkür

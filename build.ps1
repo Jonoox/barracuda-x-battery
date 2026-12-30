@@ -7,6 +7,7 @@ function Check($step) { if ($LASTEXITCODE) { throw "$step failed ($LASTEXITCODE)
 
 python barracuda.py --selftest; Check 'barracuda selftest'
 python history.py --selftest; Check 'history selftest'
+python -m unittest discover -s tests; Check 'localization tests'
 
 python -m PyInstaller --noconfirm --onedir --windowed --name BarracudaBattery `
     --icon "$PSScriptRoot\assets\icon.ico" --add-data "$PSScriptRoot\ui;ui" `

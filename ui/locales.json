@@ -1,0 +1,774 @@
+{
+  "Battery and headset": {
+    "pl": "Bateria i słuchawki",
+    "tr": "Pil ve kulaklık"
+  },
+  "Reading…": {
+    "pl": "Odczytywanie…",
+    "tr": "Okunuyor"
+  },
+  "Overview": {
+    "pl": "Przegląd",
+    "tr": "Genel bakış"
+  },
+  "History": {
+    "pl": "Historia",
+    "tr": "Geçmiş"
+  },
+  "Charge cycles": {
+    "pl": "Cykle ładowania",
+    "tr": "Şarj döngüleri"
+  },
+  "Usage": {
+    "pl": "Użytkowanie",
+    "tr": "Kullanım"
+  },
+  "Weekly summary": {
+    "pl": "Podsumowanie tygodnia",
+    "tr": "Haftalık özet"
+  },
+  "Device": {
+    "pl": "Urządzenie",
+    "tr": "Cihaz"
+  },
+  "Always on top": {
+    "pl": "Zawsze na wierzchu",
+    "tr": "Her zaman üstte"
+  },
+  "Start with Windows": {
+    "pl": "Uruchamiaj z Windows",
+    "tr": "Windows ile başlat"
+  },
+  "Headset status and activity since the last charge": {
+    "pl": "Stan słuchawek i aktywność od ostatniego ładowania",
+    "tr": "Kulaklığın şu anki durumu ve son şarjdan beri olanlar"
+  },
+  "Read now": {
+    "pl": "Odczytaj teraz",
+    "tr": "Şimdi oku"
+  },
+  "Waiting": {
+    "pl": "Oczekiwanie",
+    "tr": "Bekleniyor"
+  },
+  "Usage since last charge": {
+    "pl": "Użycie od ładowania",
+    "tr": "Son şarjdan beri kullanım"
+  },
+  "Battery drop": {
+    "pl": "Spadek baterii",
+    "tr": "Pil düşüşü"
+  },
+  "Unplugged": {
+    "pl": "Odłączenie",
+    "tr": "Şarjdan çıkış"
+  },
+  "Last 24 hours": {
+    "pl": "Ostatnie 24 godziny",
+    "tr": "Son 24 saat"
+  },
+  "Battery level over time": {
+    "pl": "Zmiana poziomu baterii w czasie",
+    "tr": "Pil seviyesinin zaman içindeki değişimi"
+  },
+  "Battery level": {
+    "pl": "Poziom baterii",
+    "tr": "Pil seviyesi"
+  },
+  "Sessions": {
+    "pl": "Sesje",
+    "tr": "Oturumlar"
+  },
+  "Type": {
+    "pl": "Typ",
+    "tr": "Tür"
+  },
+  "Start": {
+    "pl": "Początek",
+    "tr": "Başlangıç"
+  },
+  "End": {
+    "pl": "Koniec",
+    "tr": "Bitiş"
+  },
+  "Duration": {
+    "pl": "Czas trwania",
+    "tr": "Süre"
+  },
+  "Level": {
+    "pl": "Poziom",
+    "tr": "Seviye"
+  },
+  "Rate": {
+    "pl": "Tempo",
+    "tr": "Hız"
+  },
+  "Usage and battery drop from unplugging to the next charge": {
+    "pl": "Czas użytkowania i spadek poziomu baterii od odłączenia do kolejnego ładowania",
+    "tr": "Şarjdan çıkarıldığı andan tekrar şarja takılana kadar ne kadar kullanıldı, pil ne kadar azaldı"
+  },
+  "Since last charge": {
+    "pl": "Od ostatniego ładowania",
+    "tr": "Son şarjdan beri"
+  },
+  "usage": {
+    "pl": "użytkowanie",
+    "tr": "kullanım"
+  },
+  "Elapsed time": {
+    "pl": "Upływ czasu",
+    "tr": "Geçen süre"
+  },
+  "Drain": {
+    "pl": "Zużycie",
+    "tr": "Tüketim"
+  },
+  "Estimated full-charge life": {
+    "pl": "Szacowany czas na pełnej baterii",
+    "tr": "Tam şarj tahmini"
+  },
+  "Usage per cycle": {
+    "pl": "Użycie w cyklu",
+    "tr": "Dönem başına kullanım"
+  },
+  "last 12 cycles": {
+    "pl": "ostatnie 12 cykli",
+    "tr": "son 12 dönem"
+  },
+  "Cycles": {
+    "pl": "Cykle",
+    "tr": "Dönemler"
+  },
+  "Recharged": {
+    "pl": "Ponowne ładowanie",
+    "tr": "Tekrar şarj"
+  },
+  "Drop": {
+    "pl": "Spadek",
+    "tr": "Düşüş"
+  },
+  "Daily usage and battery health": {
+    "pl": "Dzienny czas użytkowania i kondycja baterii",
+    "tr": "Günlük kullanım süresi ve pil sağlığı"
+  },
+  "Daily usage": {
+    "pl": "Dzienne użytkowanie",
+    "tr": "Günlük kullanım"
+  },
+  "Full-charge battery life": {
+    "pl": "Czas pracy na pełnej baterii",
+    "tr": "Tam şarjla kullanım süresi"
+  },
+  "weekly": {
+    "pl": "tygodniowo",
+    "tr": "haftalık"
+  },
+  "Battery health: the last week's full-charge runtime relative to the first recorded week. It varies with usage; several weeks of data are needed for meaningful results.": {
+    "pl": "Kondycja baterii: stosunek czasu pracy na pełnym naładowaniu w ostatnim tygodniu do pierwszego zarejestrowanego tygodnia. Zależy od sposobu użytkowania; wiarygodna ocena wymaga danych z kilku tygodni.",
+    "tr": "Pil sağlığı: son haftanın tam şarj süresinin kayıtlardaki ilk haftaya oranı. Kullanım şekline göre değişir; anlamlı olması için birkaç haftalık veri gerekir."
+  },
+  "One week's usage compared with the previous week": {
+    "pl": "Użytkowanie w danym tygodniu w porównaniu z poprzednim",
+    "tr": "Bir haftanın kullanımı, geçen haftayla karşılaştırmalı"
+  },
+  "By day": {
+    "pl": "Według dni",
+    "tr": "Günlere göre"
+  },
+  "By hour": {
+    "pl": "Według godzin",
+    "tr": "Saatlere göre"
+  },
+  "weekly total": {
+    "pl": "suma tygodnia",
+    "tr": "haftanın toplamı"
+  },
+  "Headset information and settings; changes are saved to the headset": {
+    "pl": "Informacje i ustawienia słuchawek; zmiany są zapisywane w urządzeniu",
+    "tr": "Kulaklığın bilgileri ve ayarları; değişiklikler kulaklığa kaydedilir"
+  },
+  "Read from headset": {
+    "pl": "Odczytaj ze słuchawek",
+    "tr": "Kulaklıktan oku"
+  },
+  "Equalizer": {
+    "pl": "Korektor dźwięku",
+    "tr": "Ekolayzer"
+  },
+  "Apply custom EQ": {
+    "pl": "Zastosuj własny EQ",
+    "tr": "Özel EQ'yu uygula"
+  },
+  "Reset to flat": {
+    "pl": "Wyzeruj",
+    "tr": "Düzle"
+  },
+  "Do not disturb": {
+    "pl": "Nie przeszkadzać",
+    "tr": "Rahatsız etme"
+  },
+  "Headset do not disturb mode": {
+    "pl": "Tryb Nie przeszkadzać w słuchawkach",
+    "tr": "Kulaklığın rahatsız etme modu"
+  },
+  "Auto power-off": {
+    "pl": "Automatyczne wyłączanie",
+    "tr": "Otomatik kapanma"
+  },
+  "Turns off after this period of inactivity": {
+    "pl": "Wyłącza słuchawki po tym czasie bezczynności",
+    "tr": "Kullanılmadığında bu kadar süre sonra kapanır"
+  },
+  "Diagnostic report": {
+    "pl": "Raport diagnostyczny",
+    "tr": "Tanılama raporu"
+  },
+  "Monday": {
+    "pl": "Poniedziałek",
+    "tr": "Pazartesi"
+  },
+  "Tuesday": {
+    "pl": "Wtorek",
+    "tr": "Salı"
+  },
+  "Wednesday": {
+    "pl": "Środa",
+    "tr": "Çarşamba"
+  },
+  "Thursday": {
+    "pl": "Czwartek",
+    "tr": "Perşembe"
+  },
+  "Friday": {
+    "pl": "Piątek",
+    "tr": "Cuma"
+  },
+  "Saturday": {
+    "pl": "Sobota",
+    "tr": "Cumartesi"
+  },
+  "Sunday": {
+    "pl": "Niedziela",
+    "tr": "Pazar"
+  },
+  "Mon": {
+    "pl": "Pon",
+    "tr": "Pzt"
+  },
+  "Tue": {
+    "pl": "Wt",
+    "tr": "Sal"
+  },
+  "Wed": {
+    "pl": "Śr",
+    "tr": "Çar"
+  },
+  "Thu": {
+    "pl": "Czw",
+    "tr": "Per"
+  },
+  "Fri": {
+    "pl": "Pt",
+    "tr": "Cum"
+  },
+  "Sat": {
+    "pl": "Sob",
+    "tr": "Cmt"
+  },
+  "Sun": {
+    "pl": "Nd",
+    "tr": "Paz"
+  },
+  "Headset off, out of range or in Bluetooth mode": {
+    "pl": "Słuchawki wyłączone, poza zasięgiem lub w trybie Bluetooth",
+    "tr": "Kulaklık kapalı, kapsama dışında veya Bluetooth modunda"
+  },
+  "<1 min": {
+    "pl": "<1 min",
+    "tr": "<1 dk"
+  },
+  "just now": {
+    "pl": "przed chwilą",
+    "tr": "az önce"
+  },
+  "On battery": {
+    "pl": "Na baterii",
+    "tr": "Pille"
+  },
+  "Charging": {
+    "pl": "Ładowanie",
+    "tr": "Şarjda"
+  },
+  "charging": {
+    "pl": "ładowanie",
+    "tr": "şarjda"
+  },
+  "Background process is not running": {
+    "pl": "Aplikacja w tle nie działa",
+    "tr": "Arka plan uygulaması çalışmıyor"
+  },
+  "Full": {
+    "pl": "Pełna bateria",
+    "tr": "Dolu"
+  },
+  "Charging in progress": {
+    "pl": "Ładowanie",
+    "tr": "Şarj oluyor"
+  },
+  "No data": {
+    "pl": "Brak danych",
+    "tr": "Veri yok"
+  },
+  "Disconnected": {
+    "pl": "Brak połączenia",
+    "tr": "Bağlantı yok"
+  },
+  "Full, cable connected": {
+    "pl": "Pełna bateria, kabel podłączony",
+    "tr": "Dolu, kablo takılı"
+  },
+  "Running on battery": {
+    "pl": "Praca na baterii",
+    "tr": "Pille çalışıyor"
+  },
+  "You can unplug the cable": {
+    "pl": "Możesz odłączyć kabel",
+    "tr": "Kabloyu çıkarabilirsin"
+  },
+  "Collecting data for runtime estimate": {
+    "pl": "Zbieranie danych do oszacowania czasu pracy",
+    "tr": "Süre tahmini için veri toplanıyor"
+  },
+  "until fully charged": {
+    "pl": "do pełnego naładowania",
+    "tr": "tam dolmasına kalan"
+  },
+  "estimated time remaining": {
+    "pl": "szacowany pozostały czas pracy",
+    "tr": "tahmini kalan kullanım"
+  },
+  "headset on": {
+    "pl": "słuchawki włączone",
+    "tr": "kulaklık açık"
+  },
+  "collecting data": {
+    "pl": "zbieranie danych",
+    "tr": "veri toplanıyor"
+  },
+  "equivalent full charges": {
+    "pl": "równoważne pełne cykle",
+    "tr": "eşdeğer tam şarj"
+  },
+  "on battery, in selected range": {
+    "pl": "na baterii, w wybranym okresie",
+    "tr": "seçili aralıkta, pille"
+  },
+  "at this drain rate": {
+    "pl": "przy tym zużyciu",
+    "tr": "bu tüketim hızıyla"
+  },
+  "Now": {
+    "pl": "Teraz",
+    "tr": "Şimdi"
+  },
+  "in selected range": {
+    "pl": "w wybranym okresie",
+    "tr": "seçili aralıkta"
+  },
+  "Charge": {
+    "pl": "Ładowanie",
+    "tr": "Şarj"
+  },
+  "ongoing": {
+    "pl": "w toku",
+    "tr": "sürüyor"
+  },
+  "No records in this range": {
+    "pl": "Brak danych w tym okresie",
+    "tr": "Bu aralıkta kayıt yok"
+  },
+  "No completed charge yet": {
+    "pl": "Brak zakończonego ładowania",
+    "tr": "Henüz tamamlanmış bir şarj yok"
+  },
+  "Charging now · last cycle": {
+    "pl": "Trwa ładowanie · ostatni cykl",
+    "tr": "Şu an şarjda · son dönem"
+  },
+  "Last cycle": {
+    "pl": "Ostatni cykl",
+    "tr": "Son dönem"
+  },
+  "headset on, time on battery": {
+    "pl": "czas pracy słuchawek na baterii",
+    "tr": "kulaklık açık, pille geçen süre"
+  },
+  "now": {
+    "pl": "teraz",
+    "tr": "şimdi"
+  },
+  "Cycles appear here after unplugging and using the headset": {
+    "pl": "Cykle pojawią się po odłączeniu ładowarki i użyciu słuchawek",
+    "tr": "Şarjdan çıkarıp kullandıktan sonra burada görünecek"
+  },
+  "relative to first week": {
+    "pl": "względem pierwszego tygodnia",
+    "tr": "ilk haftaya göre"
+  },
+  "needs at least 2 weeks of data": {
+    "pl": "wymaga co najmniej 2 tygodni danych",
+    "tr": "en az 2 hafta veri gerekir"
+  },
+  "Full charge": {
+    "pl": "Pełne naładowanie",
+    "tr": "Tam şarj"
+  },
+  "this week": {
+    "pl": "ten tydzień",
+    "tr": "bu hafta"
+  },
+  "last week": {
+    "pl": "poprzedni tydzień",
+    "tr": "geçen hafta"
+  },
+  "no data for last week": {
+    "pl": "brak danych z poprzedniego tygodnia",
+    "tr": "geçen hafta kayıt yok"
+  },
+  "without breaks, including charging": {
+    "pl": "bez przerw, także podczas ładowania",
+    "tr": "ara vermeden, şarjdayken de"
+  },
+  "lowest level of the week": {
+    "pl": "najniższy poziom w tygodniu",
+    "tr": "haftanın en düşük seviyesi"
+  },
+  "headset firmware": {
+    "pl": "oprogramowanie słuchawek",
+    "tr": "kulaklık yazılımı"
+  },
+  "Connected": {
+    "pl": "Połączono",
+    "tr": "Bağlı"
+  },
+  "No response": {
+    "pl": "Brak odpowiedzi",
+    "tr": "Yanıt yok"
+  },
+  "receiver": {
+    "pl": "odbiornik",
+    "tr": "alıcı"
+  },
+  "On": {
+    "pl": "Wł.",
+    "tr": "Açık"
+  },
+  "Off": {
+    "pl": "Wył.",
+    "tr": "Kapalı"
+  },
+  "only changes over Bluetooth": {
+    "pl": "zmiana tylko przez Bluetooth",
+    "tr": "yalnızca Bluetooth bağlantısında değişir"
+  },
+  "Reading from headset…": {
+    "pl": "Odczytywanie ze słuchawek…",
+    "tr": "Kulaklıktan okunuyor…"
+  },
+  "Settings read from headset": {
+    "pl": "Odczytano ustawienia słuchawek",
+    "tr": "Ayarlar kulaklıktan okundu"
+  },
+  "Saving…": {
+    "pl": "Zapisywanie…",
+    "tr": "Kaydediliyor…"
+  },
+  "Saved": {
+    "pl": "Zapisano",
+    "tr": "Kaydedildi"
+  },
+  "Today": {
+    "pl": "Dzisiaj",
+    "tr": "Bugün"
+  },
+  "Last 7 days": {
+    "pl": "Ostatnie 7 dni",
+    "tr": "Son 7 gün"
+  },
+  "Average drain": {
+    "pl": "Średnie zużycie",
+    "tr": "Ortalama tüketim"
+  },
+  "Charge cycle": {
+    "pl": "Cykle ładowania",
+    "tr": "Şarj döngüsü"
+  },
+  "Runtime on full charge": {
+    "pl": "Czas na pełnej baterii",
+    "tr": "Tam şarjla kullanım"
+  },
+  "Last charge": {
+    "pl": "Ostatnie ładowanie",
+    "tr": "Son şarj"
+  },
+  "Time on battery": {
+    "pl": "Czas pracy na baterii",
+    "tr": "Pille kullanım"
+  },
+  "Daily average": {
+    "pl": "Średnia dzienna",
+    "tr": "Günlük ortalama"
+  },
+  "Battery health": {
+    "pl": "Kondycja baterii",
+    "tr": "Pil sağlığı"
+  },
+  "Total usage": {
+    "pl": "Łączny czas pracy",
+    "tr": "Toplam kullanım"
+  },
+  "Longest session": {
+    "pl": "Najdłuższa sesja",
+    "tr": "En uzun kesintisiz"
+  },
+  "Most active day": {
+    "pl": "Najaktywniejszy dzień",
+    "tr": "En çok kullanılan gün"
+  },
+  "Lowest battery": {
+    "pl": "Najniższy poziom",
+    "tr": "En düşük pil"
+  },
+  "Days used": {
+    "pl": "Dni użytkowania",
+    "tr": "Kullanılan gün"
+  },
+  "Firmware": {
+    "pl": "Oprogramowanie",
+    "tr": "Firmware"
+  },
+  "Connection": {
+    "pl": "Połączenie",
+    "tr": "Bağlantı"
+  },
+  "Gaming mode": {
+    "pl": "Tryb gry",
+    "tr": "Oyun modu"
+  },
+  "24 hours": {
+    "pl": "24 godz.",
+    "tr": "24 saat"
+  },
+  "7 days": {
+    "pl": "7 dni",
+    "tr": "7 gün"
+  },
+  "30 days": {
+    "pl": "30 dni",
+    "tr": "30 gün"
+  },
+  "All": {
+    "pl": "Wszystko",
+    "tr": "Tümü"
+  },
+  "EQ changed": {
+    "pl": "Zmieniono korektor",
+    "tr": "Ekolayzer değişti"
+  },
+  "Auto power-off saved": {
+    "pl": "Zapisano automatyczne wyłączanie",
+    "tr": "Otomatik kapanma kaydedildi"
+  },
+  "Custom EQ applied": {
+    "pl": "Zastosowano własny EQ",
+    "tr": "Özel EQ uygulandı"
+  },
+  "Do not disturb enabled": {
+    "pl": "Włączono tryb Nie przeszkadzać",
+    "tr": "Rahatsız etme açıldı"
+  },
+  "Do not disturb disabled": {
+    "pl": "Wyłączono tryb Nie przeszkadzać",
+    "tr": "Rahatsız etme kapandı"
+  },
+  "Show": {
+    "pl": "Pokaż",
+    "tr": "Göster"
+  },
+  "Exit": {
+    "pl": "Zakończ",
+    "tr": "Çıkış"
+  },
+  "USB receiver not connected": {
+    "pl": "Odbiornik USB nie jest podłączony",
+    "tr": "USB alıcı takılı değil"
+  },
+  "Default": {
+    "pl": "Domyślny",
+    "tr": "Varsayılan"
+  },
+  "Game": {
+    "pl": "Gra",
+    "tr": "Oyun"
+  },
+  "Music": {
+    "pl": "Muzyka",
+    "tr": "Müzik"
+  },
+  "Movie": {
+    "pl": "Film",
+    "tr": "Film"
+  },
+  "Custom": {
+    "pl": "Własny",
+    "tr": "Özel"
+  },
+  "Barracuda X (2022), YS-Tech receiver": {
+    "pl": "Barracuda X (2022), odbiornik YS-Tech",
+    "tr": "Barracuda X (2022), YS-Tech alıcı"
+  },
+  "Barracuda X (2022), Macronix receiver": {
+    "pl": "Barracuda X (2022), odbiornik Macronix",
+    "tr": "Barracuda X (2022), Macronix alıcı"
+  },
+  "Headset rejected the setting": {
+    "pl": "Słuchawki odrzuciły ustawienie",
+    "tr": "Kulaklık ayarı kabul etmedi"
+  },
+  "Razer HID interfaces:": {
+    "pl": "Interfejsy HID Razer:",
+    "tr": "Razer HID arayüzleri:"
+  },
+  "Application language": {
+    "pl": "Język aplikacji",
+    "tr": "Uygulama dili"
+  },
+  "Previous week": {
+    "pl": "Poprzedni tydzień",
+    "tr": "Önceki hafta"
+  },
+  "Next week": {
+    "pl": "Następny tydzień",
+    "tr": "Sonraki hafta"
+  },
+  "{d} d {h} h": {
+    "pl": "{d} d {h} godz.",
+    "tr": "{d} g {h} sa"
+  },
+  "{d} d": {
+    "pl": "{d} d",
+    "tr": "{d} g"
+  },
+  "{h} h {mm} min": {
+    "pl": "{h} godz. {mm} min",
+    "tr": "{h} sa {mm} dk"
+  },
+  "{h} h": {
+    "pl": "{h} godz.",
+    "tr": "{h} sa"
+  },
+  "{mm} min": {
+    "pl": "{mm} min",
+    "tr": "{mm} dk"
+  },
+  "{duration} ago": {
+    "pl": "{duration} temu",
+    "tr": "{duration} önce"
+  },
+  "/h": {
+    "pl": "/godz.",
+    "tr": "/sa"
+  },
+  "Last known · {time}": {
+    "pl": "Ostatni odczyt · {time}",
+    "tr": "Son bilinen · {time}"
+  },
+  "Last check {time}": {
+    "pl": "Ostatni odczyt {time}",
+    "tr": "Son kontrol {time}"
+  },
+  "daily avg. {duration}": {
+    "pl": "średnio dziennie {duration}",
+    "tr": "günde ort. {duration}"
+  },
+  "full charge ~{duration}": {
+    "pl": "pełne naładowanie ~{duration}",
+    "tr": "tam şarj ~{duration}"
+  },
+  "Sessions: {count}": {
+    "pl": "Sesje: {count}",
+    "tr": "{count} oturum"
+  },
+  "Unplugged at {percent}": {
+    "pl": "Odłączono przy {percent}",
+    "tr": "{percent} ile şarjdan çıktı"
+  },
+  "Cycles: {count}": {
+    "pl": "Cykle: {count}",
+    "tr": "{count} dönem"
+  },
+  "Based on days used: {count}": {
+    "pl": "Liczba dni użytkowania: {count}",
+    "tr": "kullanılan {count} günde"
+  },
+  "Week of {date}": {
+    "pl": "Tydzień od {date}",
+    "tr": "{date} haftası"
+  },
+  "last week {value}": {
+    "pl": "poprzedni tydzień: {value}",
+    "tr": "geçen hafta {value}"
+  },
+  "{count} times": {
+    "pl": "{count} ×",
+    "tr": "{count} kez"
+  },
+  "charged {percent} in total": {
+    "pl": "łącznie doładowano {percent}",
+    "tr": "toplam {percent} şarj edildi"
+  },
+  "{minutes} min": {
+    "pl": "{minutes} min",
+    "tr": "{minutes} dk"
+  },
+  "Report saved: {file} (opened in Explorer)": {
+    "pl": "Zapisano raport: {file} (otwarto w Eksploratorze)",
+    "tr": "Rapor kaydedildi: {file} (Gezgin'de açıldı)"
+  },
+  "Could not save language": {
+    "pl": "Nie udało się zapisać języka",
+    "tr": "Dil kaydedilemedi"
+  },
+  "Unsupported receiver: {model} (USB 1532:{pid})": {
+    "pl": "Nieobsługiwany odbiornik: {model} (USB 1532:{pid})",
+    "tr": "Bu alıcı desteklenmiyor: {model} (USB 1532:{pid})"
+  },
+  "Error: {detail}": {
+    "pl": "Błąd: {detail}",
+    "tr": "Hata: {detail}"
+  },
+  "Invalid setting: {detail}": {
+    "pl": "Nieprawidłowe ustawienie: {detail}",
+    "tr": "Geçersiz ayar: {detail}"
+  },
+  "Battery level {percent}": {
+    "pl": "Poziom baterii: {percent}",
+    "tr": "Pil seviyesi {percent}"
+  },
+  "Barracuda X diagnostics": {
+    "pl": "Diagnostyka Barracuda X",
+    "tr": "Barracuda X tanılama"
+  },
+  "Diagnostics failed: {detail}": {
+    "pl": "Diagnostyka nie powiodła się: {detail}",
+    "tr": "Tanılama yapılamadı: {detail}"
+  },
+  "{percent} remaining": {
+    "pl": "Pozostało {percent}",
+    "tr": "{percent} kaldı"
+  },
+  "Charged again at {percent}": {
+    "pl": "Podłączono przy {percent}",
+    "tr": "{percent} ile şarja takıldı"
+  }
+}
