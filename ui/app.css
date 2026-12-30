@@ -476,3 +476,31 @@ td .tag i { border-radius: 0; transform: rotate(45deg); }
 }
 .setting-row h4 { font: 700 13px var(--font-display); text-transform: uppercase; letter-spacing: 0.14em; }
 .setting-row + .setting-row { border-top-color: #18191b; }
+
+/* Translations can be longer than the original Turkish labels. Keep the existing design,
+   but allow labels and values to wrap rather than forcing cards wider than their grid. */
+.language-picker {
+  display: flex; flex-direction: column; gap: 5px;
+  color: var(--muted); font: 600 11.5px var(--font-display);
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+.language-picker select {
+  width: 100%; padding: 8px 10px; background: #101112; color: var(--text);
+  border: 1px solid var(--border); color-scheme: dark; font: 500 13px var(--font);
+}
+.language-picker select:focus-visible { outline: 1px solid var(--green); outline-offset: 2px; }
+.nav button > span { min-width: 0; overflow-wrap: break-word; line-height: 1.15; }
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stat-top { white-space: normal; gap: 6px; min-height: 30px; }
+.stat-top > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.stat-top .badge { flex: 0 0 30px; }
+.stat-sub { white-space: normal; overflow-wrap: break-word; }
+.stat-value { overflow-wrap: anywhere; }
+.card-head h3::before { flex: none; }
+.ring-pct, .mini-pct { display: flex; align-items: baseline; }
+.ring-pct { justify-content: center; }
+html:not([lang="tr"]) .ring-pct small, html:not([lang="tr"]) .mini-pct small {
+  order: 1; margin-right: 0; margin-left: 2px;
+}

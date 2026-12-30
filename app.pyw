@@ -18,6 +18,7 @@ import winreg
 
 import barracuda as hs
 import history
+import localization as loc
 
 POLL_SECONDS = 60
 LOW_PERCENT = 20
@@ -32,7 +33,8 @@ RUN_NAME = 'BarracudaBattery'
 SHOW_EVENT = r'Local\BarracudaBattery.Show'        # set: the tray process opens the window
 REFRESH_EVENT = r'Local\BarracudaBattery.Refresh'  # set: the tray process reads the headset now
 WINDOW_EVENT = r'Local\BarracudaBattery.Window'    # set: the window process comes to the front
-NO_ANSWER = 'Kulaklık kapalı, kapsama dışında veya Bluetooth modunda'
+NO_ANSWER = 'Headset off, out of range or in Bluetooth mode'
+_prefs_lock = threading.Lock()
 SETTINGS = {'eq_preset': hs.EQ_PRESET, 'custom_eq': hs.CUSTOM_EQ, 'dnd': hs.DND, 'standby': hs.STANDBY}
 GREEN, BLUE, RED = '#44d62c', '#1fd8f0', '#ff3c3c'  # tray icon, as in the page
 
@@ -96,19 +98,37 @@ def prefs_path():
 def load_prefs():
     try:
         with open(prefs_path(), encoding='utf-8') as f:
-            return json.load(f)
+            prefs = json.load(f)
+            return prefs if isinstance(prefs, dict) else {}
     except (OSError, ValueError):
         return {}
 
 
-def dongle_error(e):
+def current_language():
+    return loc.normalize_language(load_prefs().get('language'))
+
+
+def save_prefs(**values):
+    # Both UI settings can be changed on pywebview worker threads. Keep the existing keys
+    # and replace atomically so the tray never reads a partially written JSON file.
+    with _prefs_lock:
+        path = prefs_path()
+        temp = path + '.tmp'
+        with open(temp, 'w', encoding='utf-8') as f:
+            json.dump({**load_prefs(), **values}, f)
+        os.replace(temp, path)
+
+
+def dongle_error(e, language):
     text = str(e)
     if text == 'dongle not found':
-        return 'USB alıcı takılı değil'
+        return loc.tr('USB receiver not connected', language)
     if text.startswith('unsupported dongle'):
         pid = int(text.split()[-1], 16)
-        return f'Bu alıcı desteklenmiyor: {hs.OTHER_DONGLES[pid]} (USB 1532:{pid:04X})'
-    return f'Hata: {type(e).__name__}: {e}' if not isinstance(e, OSError) else f'Hata: {e}'
+        return loc.tr('Unsupported receiver: {model} (USB 1532:{pid})', language,
+                      model=hs.OTHER_DONGLES[pid], pid=f'{pid:04X}')
+    detail = str(e) if isinstance(e, OSError) else f'{type(e).__name__}: {e}'
+    return loc.tr('Error: {detail}', language, detail=detail)
 
 
 # ---- tray process ----
@@ -161,10 +181,11 @@ class Tray:
         self.debounce = None
         self.window = None  # the window process
         self.warned = False
+        self.language = current_language()
         self.icon = pystray.Icon('barracuda', tray_image('..', 'gray'), 'Barracuda X', menu=pystray.Menu(
-            pystray.MenuItem('Göster', lambda: self.open_window(), default=True),  # default = left click
-            pystray.MenuItem('Şimdi oku', lambda: threading.Thread(target=self.read, daemon=True).start()),
-            pystray.MenuItem('Çıkış', lambda: self.quit()),
+            pystray.MenuItem(lambda item: loc.tr('Show', current_language()), lambda: self.open_window(), default=True),  # default = left click
+            pystray.MenuItem(lambda item: loc.tr('Read now', current_language()), lambda: threading.Thread(target=self.read, daemon=True).start()),
+            pystray.MenuItem(lambda item: loc.tr('Exit', current_language()), lambda: self.quit()),
         ))
 
     def run(self, open_window):
@@ -214,11 +235,16 @@ class Tray:
                 state, message = ('ok' if res else 'no_answer'), ''
             except Exception as e:  # anything: this runs on the poll thread, which must survive to try again
                 res = None
-                state, message = ('no_dongle' if str(e) == 'dongle not found' else 'error'), dongle_error(e)
+                state, message = ('no_dongle' if str(e) == 'dongle not found' else 'error'), dongle_error(e, 'en')
             if res:
                 self.history.add(*res)
+            # Store a stable English error detail; translate only when displaying.
             self.history.set_status(state, message)
-            self.show(res, message or NO_ANSWER)
+            language = current_language()
+            if language != self.language:
+                self.language = language
+                self.icon.update_menu()
+            self.show(res, loc.status_message(state, message, language) or loc.tr(NO_ANSWER, language))
 
     def show(self, res, problem):
         if res is None:
@@ -227,9 +253,11 @@ class Tray:
         pct, charging = res
         color = BLUE if charging else RED if pct <= LOW_PERCENT else GREEN
         self.icon.icon = tray_image(str(pct), color, charging)
-        self.icon.title = f'Barracuda X: %{pct}{" · şarj oluyor" if charging else ""}'
+        charge_text = ' · ' + loc.tr('charging', self.language) if charging else ''
+        self.icon.title = f'Barracuda X: {loc.percent(pct, self.language)}{charge_text}'
         if pct <= LOW_PERCENT and not charging and not self.warned:
-            self.icon.notify(f'Pil seviyesi %{pct}', 'Barracuda X')
+            self.icon.notify(loc.tr('Battery level {percent}', self.language,
+                                    percent=loc.percent(pct, self.language)), 'Barracuda X')
             self.warned = True
         elif pct > LOW_PERCENT or charging:
             self.warned = False
@@ -281,7 +309,10 @@ class Api:
         self._window = None
 
     def meta(self):
-        return {'eq_presets': [[k, v] for k, v in hs.EQ_PRESETS.items()], 'eq_bands': list(hs.EQ_BANDS),
+        language = current_language()
+        return {'language': language, 'translations': loc.translations(language),
+                'eq_presets': [[k, loc.tr(v, language)] for k, v in hs.EQ_PRESETS.items()],
+                'eq_bands': list(hs.EQ_BANDS),
                 'standby': list(hs.STANDBY_MINUTES), 'low_percent': LOW_PERCENT, 'gap': history.GAP_SECONDS}
 
     def state(self):
@@ -294,7 +325,7 @@ class Api:
         if live:
             eta = history.hours_left(history.sessions(h.readings(now - RECENT_SECONDS)), latest[1], bool(latest[2]))
         return {'rev': [latest and latest[0], status and status[0]], 'now': now,
-                'state': status[1] if status else 'unknown', 'message': status[2] if status else '',
+                'state': status[1] if status else 'unknown', 'message': loc.status_message(status[1], status[2], current_language()) if status else '',
                 'checked': status and status[0], 'live': live, 'eta_hours': eta,
                 'reading': latest and {'ts': latest[0], 'percent': latest[1], 'charging': bool(latest[2])}}
 
@@ -361,19 +392,20 @@ class Api:
         try:
             s = hs.read_settings()
         except Exception as e:
-            return {'error': dongle_error(e)}
+            return {'error': dongle_error(e, current_language())}
         if s is None:
-            return {'error': NO_ANSWER}
+            return {'error': loc.tr(NO_ANSWER, current_language())}
         info = hs.find_dongle()
-        return {'version': s['version'], 'gaming': s[hs.GAMING], 'receiver': info and hs.DONGLES[info['product_id']],
+        return {'version': s['version'], 'gaming': s[hs.GAMING], 'receiver': info and loc.tr(hs.DONGLES[info['product_id']], current_language()),
                 **{name: s[cmd] for name, cmd in SETTINGS.items()}}
 
     def diagnose(self):
         """Write the troubleshooting report next to the log, select it in Explorer and return its path."""
         try:
-            text = hs.diagnose()
+            text = hs.diagnose(current_language())
         except Exception as e:
-            text = f'Tanılama yapılamadı: {type(e).__name__}: {e}\n'
+            text = loc.tr('Diagnostics failed: {detail}', current_language(),
+                          detail=f'{type(e).__name__}: {e}') + '\n'
         path = os.path.join(os.path.dirname(history.default_path()), 'tanilama.txt')
         with open(path, 'w', encoding='utf-8') as f:
             f.write(text)
@@ -385,10 +417,11 @@ class Api:
         try:
             ok = hs.write_settings([(SETTINGS[name], [int(v) for v in values]) for name, values in changes])
         except OSError as e:
-            return {'ok': False, 'error': dongle_error(e)}
+            return {'ok': False, 'error': dongle_error(e, current_language())}
         except (KeyError, ValueError) as e:
-            return {'ok': False, 'error': f'Geçersiz ayar: {e}'}
-        return {'ok': bool(ok), 'error': None if ok else 'Kulaklık ayarı kabul etmedi' if ok is False else NO_ANSWER}
+            return {'ok': False, 'error': loc.tr('Invalid setting: {detail}', current_language(), detail=str(e))}
+        return {'ok': bool(ok), 'error': None if ok else loc.tr(
+            'Headset rejected the setting' if ok is False else NO_ANSWER, current_language())}
 
     def prefs(self):
         return {'startup': startup_enabled(), 'on_top': is_topmost(self._window)}
@@ -399,9 +432,14 @@ class Api:
 
     def set_on_top(self, on):
         set_topmost(self._window, bool(on))
-        with open(prefs_path(), 'w', encoding='utf-8') as f:
-            json.dump({**load_prefs(), 'on_top': bool(on)}, f)
+        save_prefs(on_top=bool(on))
         return is_topmost(self._window)
+
+    def set_language(self, language):
+        if language not in loc.LANGUAGES:
+            raise ValueError('Unsupported language')
+        save_prefs(language=language)
+        return language
 
     def refresh(self):
         signal(REFRESH_EVENT)

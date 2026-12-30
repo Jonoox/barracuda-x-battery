@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr" class="booting">
+<html lang="pl" class="booting">
 <head>
 <meta charset="utf-8">
 <title>Barracuda X</title>
@@ -11,37 +11,42 @@
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark"><i data-icon="headphones"></i></div>
-      <div><div class="brand-name">Barracuda X</div><div class="brand-sub">Pil ve kulaklık</div></div>
+      <div><div class="brand-name">Barracuda X</div><div class="brand-sub" data-i18n="Battery and headset">Bateria i słuchawki</div></div>
     </div>
 
     <div class="mini">
       <svg viewBox="0 0 46 46"><circle class="track" cx="23" cy="23" r="19"/><circle class="fill" id="mini-fill" cx="23" cy="23" r="19"/></svg>
-      <div><div class="mini-pct num" id="mini-pct">--</div><div class="mini-state" id="mini-state">Okunuyor</div></div>
+      <div><div class="mini-pct num" id="mini-pct">--</div><div class="mini-state" id="mini-state" data-i18n="Reading…">Odczytywanie…</div></div>
     </div>
 
     <nav class="nav" id="nav">
       <div class="nav-indicator" id="nav-indicator"></div>
-      <button data-page="overview"><i data-icon="layout-dashboard"></i>Genel bakış</button>
-      <button data-page="history"><i data-icon="history"></i>Geçmiş</button>
-      <button data-page="cycles"><i data-icon="repeat"></i>Şarj döngüleri</button>
-      <button data-page="usage"><i data-icon="chart-column"></i>Kullanım</button>
-      <button data-page="week"><i data-icon="calendar-days"></i>Haftalık özet</button>
-      <button data-page="device"><i data-icon="sliders-horizontal"></i>Cihaz</button>
+      <button data-page="overview"><i data-icon="layout-dashboard"></i><span data-i18n="Overview">Przegląd</span></button>
+      <button data-page="history"><i data-icon="history"></i><span data-i18n="History">Historia</span></button>
+      <button data-page="cycles"><i data-icon="repeat"></i><span data-i18n="Charge cycles">Cykle ładowania</span></button>
+      <button data-page="usage"><i data-icon="chart-column"></i><span data-i18n="Usage">Użytkowanie</span></button>
+      <button data-page="week"><i data-icon="calendar-days"></i><span data-i18n="Weekly summary">Podsumowanie tygodnia</span></button>
+      <button data-page="device"><i data-icon="sliders-horizontal"></i><span data-i18n="Device">Urządzenie</span></button>
     </nav>
 
     <div class="sidebar-foot">
-      <label class="toggle"><input type="checkbox" id="pref-top"><span class="track"></span>Her zaman üstte</label>
-      <label class="toggle"><input type="checkbox" id="pref-startup"><span class="track"></span>Windows ile başlat</label>
+      <label class="toggle"><input type="checkbox" id="pref-top"><span class="track"></span><span data-i18n="Always on top">Zawsze na wierzchu</span></label>
+      <label class="toggle"><input type="checkbox" id="pref-startup"><span class="track"></span><span data-i18n="Start with Windows">Uruchamiaj z Windows</span></label>
+      <label class="language-picker"><span data-i18n="Application language">Język aplikacji</span>
+        <select id="pref-language" aria-label="Język aplikacji" data-i18n-aria="Application language">
+          <option value="pl">Polski</option><option value="en">English</option><option value="tr">Türkçe</option>
+        </select>
+      </label>
       <div class="sidebar-note" id="checked">&nbsp;</div>
     </div>
   </aside>
 
   <main class="main" id="main">
-    <!-- Genel bakış -->
+    <!-- Overview -->
     <section class="page" id="page-overview">
       <header class="page-head">
-        <div><h1>Genel bakış</h1><p>Kulaklığın şu anki durumu ve son şarjdan beri olanlar</p></div>
-        <button class="btn" id="btn-refresh"><i data-icon="refresh-cw"></i>Şimdi oku</button>
+        <div><h1 data-i18n="Overview">Przegląd</h1><p data-i18n="Headset status and activity since the last charge">Stan słuchawek i aktywność od ostatniego ładowania</p></div>
+        <button class="btn" id="btn-refresh"><i data-icon="refresh-cw"></i><span data-i18n="Read now">Odczytaj teraz</span></button>
       </header>
       <div class="card hero rise" id="hero">
           <div class="ring-wrap">
@@ -62,153 +67,153 @@
             </svg>
             <div class="ring-center">
               <div class="ring-pct"><small>%</small><span id="ring-pct">--</span></div>
-              <div class="ring-label" id="ring-label">Okunuyor</div>
+              <div class="ring-label" id="ring-label" data-i18n="Reading…">Odczytywanie…</div>
             </div>
           </div>
           <div class="hero-info">
-            <span class="pill" id="hero-pill">Bekleniyor</span>
+            <span class="pill" id="hero-pill" data-i18n="Waiting">Oczekiwanie</span>
             <div class="hero-eta num" id="hero-eta">—</div>
             <div class="hero-eta-sub" id="hero-eta-sub">&nbsp;</div>
           </div>
           <div class="facts hero-facts">
-            <div class="fact"><span>Son şarjdan beri kullanım</span><b id="f-used">—</b></div>
-            <div class="fact"><span>Pil düşüşü</span><b id="f-drop">—</b></div>
-            <div class="fact"><span>Şarjdan çıkış</span><b id="f-unplug">—</b></div>
+            <div class="fact"><span data-i18n="Usage since last charge">Użycie od ładowania</span><b id="f-used">—</b></div>
+            <div class="fact"><span data-i18n="Battery drop">Spadek baterii</span><b id="f-drop">—</b></div>
+            <div class="fact"><span data-i18n="Unplugged">Odłączenie</span><b id="f-unplug">—</b></div>
           </div>
       </div>
       <div class="stats rise" id="stats-overview"></div>
       <div class="card rise">
-        <div class="card-head"><h3>Son 24 saat</h3><div class="legend" data-legend></div></div>
+        <div class="card-head"><h3 data-i18n="Last 24 hours">Ostatnie 24 godziny</h3><div class="legend" data-legend></div></div>
         <div class="chart-box h-220"><canvas id="c-overview"></canvas></div>
       </div>
     </section>
 
-    <!-- Geçmiş -->
+    <!-- History -->
     <section class="page" id="page-history">
       <header class="page-head">
-        <div><h1>Geçmiş</h1><p>Pil seviyesinin zaman içindeki değişimi</p></div>
+        <div><h1 data-i18n="History">Historia</h1><p data-i18n="Battery level over time">Zmiana poziomu baterii w czasie</p></div>
         <div class="segmented" id="seg-range"></div>
       </header>
       <div class="stats rise" id="stats-history"></div>
       <div class="card rise">
-        <div class="card-head"><h3>Pil seviyesi</h3><div class="legend" data-legend></div></div>
+        <div class="card-head"><h3 data-i18n="Battery level">Poziom baterii</h3><div class="legend" data-legend></div></div>
         <div class="chart-box h-260"><canvas id="c-history"></canvas></div>
       </div>
       <div class="card rise">
-        <div class="card-head"><h3>Oturumlar</h3><span class="muted" id="sessions-count"></span></div>
+        <div class="card-head"><h3 data-i18n="Sessions">Sesje</h3><span class="muted" id="sessions-count"></span></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>Tür</th><th>Başlangıç</th><th>Bitiş</th><th>Süre</th><th>Seviye</th><th>Hız</th></tr></thead>
+          <thead><tr><th data-i18n="Type">Typ</th><th data-i18n="Start">Początek</th><th data-i18n="End">Koniec</th><th data-i18n="Duration">Czas trwania</th><th data-i18n="Level">Poziom</th><th data-i18n="Rate">Tempo</th></tr></thead>
           <tbody id="t-sessions"></tbody>
         </table></div>
       </div>
     </section>
 
-    <!-- Şarj döngüleri -->
+    <!-- Charge cycles -->
     <section class="page" id="page-cycles">
       <header class="page-head">
-        <div><h1>Şarj döngüleri</h1><p>Şarjdan çıkarıldığı andan tekrar şarja takılana kadar ne kadar kullanıldı, pil ne kadar azaldı</p></div>
+        <div><h1 data-i18n="Charge cycles">Cykle ładowania</h1><p data-i18n="Usage and battery drop from unplugging to the next charge">Czas użytkowania i spadek poziomu baterii od odłączenia do kolejnego ładowania</p></div>
       </header>
       <div class="card cycle rise">
         <div>
-          <h2 id="cy-title">Son şarjdan beri</h2>
+          <h2 id="cy-title" data-i18n="Since last charge">Od ostatniego ładowania</h2>
           <div class="big num" id="cy-used">—</div>
-          <div class="big-sub" id="cy-used-sub">kullanım</div>
+          <div class="big-sub" id="cy-used-sub" data-i18n="usage">użytkowanie</div>
           <div class="drain-bar"><div class="used" id="cy-bar-used"></div><div class="left" id="cy-bar-left"></div></div>
           <div class="drain-scale"><span id="cy-from">—</span><span id="cy-to">—</span></div>
         </div>
         <div class="facts">
-          <div class="fact"><span>Pil düşüşü</span><b id="cy-drop">—</b></div>
-          <div class="fact"><span>Geçen süre</span><b id="cy-elapsed">—</b></div>
-          <div class="fact"><span>Tüketim</span><b id="cy-rate">—</b></div>
-          <div class="fact"><span>Tam şarj tahmini</span><b id="cy-full">—</b></div>
+          <div class="fact"><span data-i18n="Battery drop">Spadek baterii</span><b id="cy-drop">—</b></div>
+          <div class="fact"><span data-i18n="Elapsed time">Upływ czasu</span><b id="cy-elapsed">—</b></div>
+          <div class="fact"><span data-i18n="Drain">Zużycie</span><b id="cy-rate">—</b></div>
+          <div class="fact"><span data-i18n="Estimated full-charge life">Szacowany czas na pełnej baterii</span><b id="cy-full">—</b></div>
         </div>
       </div>
       <div class="card rise">
-        <div class="card-head"><h3>Dönem başına kullanım</h3><span class="muted">son 12 dönem</span></div>
+        <div class="card-head"><h3 data-i18n="Usage per cycle">Użycie w cyklu</h3><span class="muted" data-i18n="last 12 cycles">ostatnie 12 cykli</span></div>
         <div class="chart-box h-220"><canvas id="c-cycles"></canvas></div>
       </div>
       <div class="card rise">
-        <div class="card-head"><h3>Dönemler</h3><span class="muted" id="cycles-count"></span></div>
+        <div class="card-head"><h3 data-i18n="Cycles">Cykle</h3><span class="muted" id="cycles-count"></span></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>Şarjdan çıkış</th><th>Tekrar şarj</th><th>Kullanım</th><th>Geçen süre</th><th>Seviye</th><th>Düşüş</th><th>Tüketim</th></tr></thead>
+          <thead><tr><th data-i18n="Unplugged">Odłączenie</th><th data-i18n="Recharged">Ponowne ładowanie</th><th data-i18n="Usage">Użytkowanie</th><th data-i18n="Elapsed time">Upływ czasu</th><th data-i18n="Level">Poziom</th><th data-i18n="Drop">Spadek</th><th data-i18n="Drain">Zużycie</th></tr></thead>
           <tbody id="t-cycles"></tbody>
         </table></div>
       </div>
     </section>
 
-    <!-- Kullanım -->
+    <!-- Usage -->
     <section class="page" id="page-usage">
       <header class="page-head">
-        <div><h1>Kullanım</h1><p>Günlük kullanım süresi ve pil sağlığı</p></div>
+        <div><h1 data-i18n="Usage">Użytkowanie</h1><p data-i18n="Daily usage and battery health">Dzienny czas użytkowania i kondycja baterii</p></div>
       </header>
       <div class="stats rise" id="stats-usage"></div>
       <div class="card rise">
-        <div class="card-head"><h3>Günlük kullanım</h3><div class="legend" data-legend></div></div>
+        <div class="card-head"><h3 data-i18n="Daily usage">Dzienne użytkowanie</h3><div class="legend" data-legend></div></div>
         <div class="chart-box h-220"><canvas id="c-daily"></canvas></div>
       </div>
       <div class="card rise">
-        <div class="card-head"><h3>Tam şarjla kullanım süresi</h3><span class="muted">haftalık</span></div>
+        <div class="card-head"><h3 data-i18n="Full-charge battery life">Czas pracy na pełnej baterii</h3><span class="muted" data-i18n="weekly">tygodniowo</span></div>
         <div class="chart-box h-180"><canvas id="c-weekly"></canvas></div>
       </div>
-      <p class="note rise">Pil sağlığı: son haftanın tam şarj süresinin kayıtlardaki ilk haftaya oranı. Kullanım şekline göre değişir; anlamlı olması için birkaç haftalık veri gerekir.</p>
+      <p class="note rise" data-i18n="Battery health: the last week's full-charge runtime relative to the first recorded week. It varies with usage; several weeks of data are needed for meaningful results.">Kondycja baterii: stosunek czasu pracy na pełnym naładowaniu w ostatnim tygodniu do pierwszego zarejestrowanego tygodnia. Zależy od sposobu użytkowania; wiarygodna ocena wymaga danych z kilku tygodni.</p>
     </section>
 
-    <!-- Haftalık özet -->
+    <!-- Weekly summary -->
     <section class="page" id="page-week">
       <header class="page-head">
-        <div><h1>Haftalık özet</h1><p>Bir haftanın kullanımı, geçen haftayla karşılaştırmalı</p></div>
+        <div><h1 data-i18n="Weekly summary">Podsumowanie tygodnia</h1><p data-i18n="One week's usage compared with the previous week">Użytkowanie w danym tygodniu w porównaniu z poprzednim</p></div>
         <div class="week-nav">
-          <button class="btn icon-only" id="week-prev"><i data-icon="chevron-left"></i></button>
+          <button class="btn icon-only" id="week-prev" aria-label="Poprzedni tydzień" data-i18n-aria="Previous week"><i data-icon="chevron-left"></i></button>
           <div class="label" id="week-label">—</div>
-          <button class="btn icon-only" id="week-next"><i data-icon="chevron-right"></i></button>
+          <button class="btn icon-only" id="week-next" aria-label="Następny tydzień" data-i18n-aria="Next week"><i data-icon="chevron-right"></i></button>
         </div>
       </header>
       <div class="stats rise" id="stats-week"></div>
       <div class="stats rise" id="stats-week2"></div>
       <div class="split rise">
         <div class="card">
-          <div class="card-head"><h3>Günlere göre</h3><div class="legend" data-legend></div></div>
+          <div class="card-head"><h3 data-i18n="By day">Według dni</h3><div class="legend" data-legend></div></div>
           <div class="chart-box h-220"><canvas id="c-week-days"></canvas></div>
         </div>
         <div class="card">
-          <div class="card-head"><h3>Saatlere göre</h3><span class="muted">haftanın toplamı</span></div>
+          <div class="card-head"><h3 data-i18n="By hour">Według godzin</h3><span class="muted" data-i18n="weekly total">suma tygodnia</span></div>
           <div class="chart-box h-220"><canvas id="c-week-hours"></canvas></div>
         </div>
       </div>
     </section>
 
-    <!-- Cihaz -->
+    <!-- Device -->
     <section class="page" id="page-device">
       <header class="page-head">
-        <div><h1>Cihaz</h1><p>Kulaklığın bilgileri ve ayarları; değişiklikler kulaklığa kaydedilir</p></div>
-        <button class="btn" id="btn-reread"><i data-icon="refresh-cw"></i>Kulaklıktan oku</button>
+        <div><h1 data-i18n="Device">Urządzenie</h1><p data-i18n="Headset information and settings; changes are saved to the headset">Informacje i ustawienia słuchawek; zmiany są zapisywane w urządzeniu</p></div>
+        <button class="btn" id="btn-reread"><i data-icon="refresh-cw"></i><span data-i18n="Read from headset">Odczytaj ze słuchawek</span></button>
       </header>
       <div id="device">
         <div class="stats three rise" id="stats-device"></div>
         <div class="card rise">
-          <div class="card-head"><h3>Ekolayzer</h3><div class="segmented" id="seg-eq"></div></div>
+          <div class="card-head"><h3 data-i18n="Equalizer">Korektor dźwięku</h3><div class="segmented" id="seg-eq"></div></div>
           <div class="eq">
             <div class="bands" id="bands">
               <div class="eq-actions" id="eq-actions">
-                <button class="btn primary" id="eq-apply"><i data-icon="check"></i>Özel EQ'yu uygula</button>
-                <button class="btn" id="eq-flat">Düzle</button>
+                <button class="btn primary" id="eq-apply"><i data-icon="check"></i><span data-i18n="Apply custom EQ">Zastosuj własny EQ</span></button>
+                <button class="btn" id="eq-flat" data-i18n="Reset to flat">Wyzeruj</button>
               </div>
             </div>
           </div>
         </div>
         <div class="card rise">
           <div class="setting-row">
-            <div><h4>Rahatsız etme</h4><p>Kulaklığın rahatsız etme modu</p></div>
+            <div><h4 data-i18n="Do not disturb">Nie przeszkadzać</h4><p data-i18n="Headset do not disturb mode">Tryb Nie przeszkadzać w słuchawkach</p></div>
             <label class="toggle" id="dnd-label"><input type="checkbox" id="dnd"><span class="track"></span></label>
           </div>
           <div class="setting-row">
-            <div><h4>Otomatik kapanma</h4><p>Kullanılmadığında bu kadar süre sonra kapanır</p></div>
+            <div><h4 data-i18n="Auto power-off">Automatyczne wyłączanie</h4><p data-i18n="Turns off after this period of inactivity">Wyłącza słuchawki po tym czasie bezczynności</p></div>
             <div class="segmented" id="seg-standby"></div>
           </div>
         </div>
         <div class="device-foot">
           <span id="device-status">&nbsp;</span>
-          <button class="btn" id="btn-diagnose" style="margin-left:auto"><i data-icon="info"></i>Tanılama raporu</button>
+          <button class="btn" id="btn-diagnose" style="margin-left:auto"><i data-icon="info"></i><span data-i18n="Diagnostic report">Raport diagnostyczny</span></button>
         </div>
       </div>
     </section>
