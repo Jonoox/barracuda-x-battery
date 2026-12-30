@@ -770,5 +770,9 @@
   "Charged again at {percent}": {
     "pl": "Podłączono przy {percent}",
     "tr": "{percent} ile şarja takıldı"
+  },
+  "Could not open window: {detail}": {
+    "pl": "Nie udało się otworzyć okna: {detail}",
+    "tr": "Pencere açılamadı: {detail}"
   }
 }

@@ -93,6 +93,11 @@ Wersję ustawia się w `installer/BarracudaBattery.iss`.
 W przypadku problemów wybierz **Urządzenie → Raport diagnostyczny**. Raport zawiera informacje o interfejsach HID
 i surowych danych komunikacji. Przed załączeniem go do publicznego zgłoszenia sprawdź jego zawartość.
 
+Po zamknięciu okna krzyżykiem aplikacja pozostaje w zasobniku. Kliknięcie ikony baterii lub opcji **Pokaż**
+otwiera okno ponownie. **Odczytaj teraz** wykonuje odczyt i wyświetla powiadomienie z wynikiem.
+Jeśli starsza wersja przestała otwierać okno, wybierz **Zakończ** (w tureckiej wersji **Çıkış**),
+uruchom aplikację ponownie i zaktualizuj ją do wersji co najmniej 1.2.1.
+
 Jeżeli widoczny jest komunikat o braku połączenia, sprawdź, czy odbiornik USB jest podłączony, słuchawki są włączone
 i znajdują się w trybie 2,4 GHz. Tryb gry w aplikacji jest tylko do odczytu, ponieważ zmiana działa przez Bluetooth.
 
